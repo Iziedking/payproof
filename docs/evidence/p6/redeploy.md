@@ -89,3 +89,21 @@ round and the 1.00 bounty. The rest of the run is as rehearsed.
 | Step | Sender | Gas | OKB |
 | --- | --- | --- | --- |
 | h1, h2, h3 send 0.42, 1.25, 0.17 USDT0 to the deployer | each holder | 44,395 each (estimate) | 0.00000089 each |
+
+## Live run (X Layer mainnet, 2026-11-27)
+
+Each result was read back from https://xlayerrpc.okx.com before the next command.
+
+| Step | Sender | Transaction | Block | Gas | Rehearsal gas |
+| --- | --- | --- | --- | --- | --- |
+| h1 sends 0.42 USDT0 to the deployer | h1 | 0x972b028e6927b8c83b75dcc1c94625fd034d525965ad0ae4dd4f9d549032022b | 77,006,112 | 39,012 | not rehearsed |
+| h2 sends 1.25 USDT0 to the deployer | h2 | 0xba6b8baac567e4c06091cd10e8f392cd767dcf65ef337e800234592a77b6a8f2 | 77,006,422 | 39,012 | not rehearsed |
+| h3 sends 0.17 USDT0 to the deployer | h3 | 0x98dcc0e4fc4b4af43ef7ee6efd13050998517a20c7480fb679d097163ccfc949 | 77,006,605 | 39,012 | not rehearsed |
+| Fund h1, h2, h3 with 0.0022, 0.0026, 0.0022 OKB | deployer | nonces 548, 549, 550 (hashes to be read from the explorer) | | 21,000 each | 21,000 each |
+| Deploy SplitVault `0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5` | deployer | 0x3801c0cc28317f8690cffc223e1d56336897a1792b670522b154a70fdb02a082 | 77,018,148 | 2,411,261 | 2,411,261 |
+| Deploy Listings `0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f` | deployer | 0xa7285ef53cfb4bf9eda7ea1e9b531d40316e6ebb61ea2cfb2d81b256cb62eb8e | 77,018,150 | 2,037,724 | 2,037,724 |
+
+Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is the kept
+RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
+treasury, and `owner()` is the deployer. After the refunds the deployer held 2.042 USDT0; after the
+deploy it holds 0.023583 OKB at nonce 553.
