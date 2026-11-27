@@ -1,0 +1,47 @@
+{
+  "forkBlock": 77004210,
+  "gasPrice": "20000001",
+  "vault": "0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5",
+  "listings": "0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f",
+  "split": 1,
+  "listing": 1,
+  "payouts": [
+    34,
+    25,
+    25
+  ],
+  "shares": [
+    40,
+    30,
+    30
+  ],
+  "transactions": 15,
+  "gasTotal": "324755402",
+  "okbTotal": "0.006495",
+  "gasBySender": {
+    "0x5c807ea36fc11a72192d83ecff2b3d4746767612": {
+      "gas": "12434558",
+      "okb": "0.000249"
+    },
+    "0x6e0a5dd087e451620601c5c03cc0c6ab94b709f5": {
+      "gas": "98313080",
+      "okb": "0.001966"
+    },
+    "0xdbf10e16e30d681f2926546401e7e85869898008": {
+      "gas": "115706170",
+      "okb": "0.002314"
+    },
+    "0x5ab0bb350c9dc781c404d9eb5d8c5772411b7e51": {
+      "gas": "98301594",
+      "okb": "0.001966"
+    }
+  },
+  "holderFunding": [
+    "2200000000000000",
+    "2600000000000000",
+    "2200000000000000"
+  ],
+  "deployerOkbBefore": "30672991327998148",
+  "deployerOkbAfter": "23424300155563590",
+  "simulated": true
+}

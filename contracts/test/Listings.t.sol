@@ -149,6 +149,73 @@ contract ListingsTest is Test {
         assertEq(usd.balanceOf(lister), 100e6);
     }
 
+    /// A request is usable for WITHDRAW_WINDOW after the delay, then lapses. On the old code a
+    /// request made on day one stayed usable for ever, so this test fails there.
+    function test_withdrawRequestLapsesAfterItsWindow() public {
+        uint256 id = listEngine(16);
+        vm.prank(lister);
+        lst.requestWithdraw(id);
+        uint64 at = lst.listing(id).withdrawAt;
+        vm.warp(uint256(at) + lst.WITHDRAW_WINDOW() + 1);
+        vm.expectRevert(abi.encodeWithSelector(Listings.WithdrawRequestLapsed.selector, at + lst.WITHDRAW_WINDOW()));
+        vm.prank(lister);
+        lst.withdraw(id);
+        // A hunter can still disprove while no request is usable.
+        commitReveal(hunter, id, bonus(17));
+        assertEq(usd.balanceOf(hunter), 1e6);
+    }
+
+    /// After a lapse the lister must ask again and wait the whole delay again.
+    function test_lapsedRequestNeedsANewRequestAndTheFullDelay() public {
+        uint256 id = listEngine(15);
+        vm.prank(lister);
+        lst.requestWithdraw(id);
+        vm.warp(block.timestamp + 7 days + 3 days + 1);
+        vm.prank(lister);
+        lst.requestWithdraw(id);
+        vm.warp(block.timestamp + 7 days - 1);
+        vm.expectRevert();
+        vm.prank(lister);
+        lst.withdraw(id);
+        vm.warp(block.timestamp + 1);
+        vm.prank(lister);
+        lst.withdraw(id);
+        assertEq(usd.balanceOf(lister), 100e6);
+    }
+
+    /// The last second of the window still works.
+    function test_withdrawOnTheLastSecondOfTheWindow() public {
+        uint256 id = listEngine(15);
+        vm.prank(lister);
+        lst.requestWithdraw(id);
+        vm.warp(uint256(lst.listing(id).withdrawAt) + lst.WITHDRAW_WINDOW());
+        vm.prank(lister);
+        lst.withdraw(id);
+        assertEq(usd.balanceOf(lister), 100e6);
+    }
+
+    /// The reveal checks the validity circuit's netlist hash pinned at registration. The old code
+    /// ran a changed validity circuit without noticing, so this test fails there.
+    function test_changedValidityCircuitStopsTheReveal() public {
+        cpu.set(40, MockCircuits.Kind.AlwaysValid, 32, 1, hex"0000000100000340");
+        uint256 rule = reg.registerRule(CircuitRef(address(cpu), 9), CircuitRef(address(cpu), 40), 64, "cn-bonus-with-validity");
+        vm.prank(lister);
+        uint256 id = lst.list(rule, CircuitRef(address(cpu), 16), IERC20(address(usd)), 1e6);
+        cpu.setNetlist(40, hex"02");
+        bytes32 salt = keccak256("v");
+        vm.prank(hunter);
+        lst.commit(lst.commitmentOf(id, bonus(17), salt, hunter));
+        vm.roll(block.number + 1);
+        vm.expectRevert(Listings.ValidityChanged.selector);
+        vm.prank(hunter);
+        lst.reveal(id, bonus(17), salt);
+        // Restored bytes: the same reveal goes through and pays.
+        cpu.setNetlist(40, hex"0000000100000340");
+        vm.prank(hunter);
+        lst.reveal(id, bonus(17), salt);
+        assertEq(usd.balanceOf(hunter), 1e6);
+    }
+
     function test_topUpAddsToTheBounty() public {
         uint256 id = listEngine(16);
         usd.mint(hunter, 5e6);

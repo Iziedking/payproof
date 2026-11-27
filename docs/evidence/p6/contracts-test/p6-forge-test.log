@@ -1,0 +1,87 @@
+No files changed, compilation skipped
+
+Ran 3 tests for test/Regression.t.sol:RegressionTest
+[PASS] test_regression_onlyTheOperatorOpensRounds() (gas: 2307430)
+[PASS] test_regression_revealChecksTheValidityHash() (gas: 646811)
+[PASS] test_regression_withdrawRequestLapses() (gas: 528576)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 4.69ms (2.67ms CPU time)
+
+Ran 4 tests for test/ShareTokenRegistry.t.sol:RuleRegistryTest
+[PASS] test_attestationsAreEventsOnly() (gas: 234147)
+[PASS] test_refusesBadShapes() (gas: 118449)
+[PASS] test_registersAndPinsHashes() (gas: 232546)
+[PASS] test_ruleWithoutValidity() (gas: 183426)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.27ms (821.82µs CPU time)
+
+Ran 6 tests for test/ShareTokenRegistry.t.sol:ShareTokenTest
+[PASS] testFuzz_historyMatchesBalances(uint8,uint8) (runs: 1000, μ: 294836, ~: 296215)
+[PASS] test_currentAndFutureBlocksRevert() (gas: 20945)
+[PASS] test_declaresHistoryInterface() (gas: 16566)
+[PASS] test_historyAtPastBlocks() (gas: 193051)
+[PASS] test_mintsOnceAndHasNoDecimals() (gas: 22704)
+[PASS] test_twoChangesInOneBlockKeepTheLast() (gas: 203872)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 160.85ms (159.77ms CPU time)
+
+Ran 16 tests for test/Listings.t.sol:ListingsTest
+[PASS] testFuzz_engineBDiffersOnlyWhereItRoundsUp(uint32) (runs: 1000, μ: 477028, ~: 455614)
+[PASS] test_changedEngineCannotBeDisproved() (gas: 444774)
+[PASS] test_changedValidityCircuitStopsTheReveal() (gas: 915343)
+[PASS] test_engineAHasNoDifferenceToFind() (gas: 446686)
+[PASS] test_engineBAgreesWhereRoundingDoesNotMatter() (gas: 446918)
+[PASS] test_engineBIsDisprovedAtSeventeenFenAndTheHunterIsPaid() (gas: 537409)
+[PASS] test_inputLengthIsChecked() (gas: 403474)
+[PASS] test_lapsedRequestNeedsANewRequestAndTheFullDelay() (gas: 459117)
+[PASS] test_pauseStopsNewListingsOnly() (gas: 595065)
+[PASS] test_refusesAnEngineOfTheWrongShape() (gas: 151758)
+[PASS] test_revealNeedsOwnCommitmentInAnEarlierBlock() (gas: 585926)
+[PASS] test_topUpAddsToTheBounty() (gas: 454893)
+[PASS] test_withdrawAfterTheDelay() (gas: 389206)
+[PASS] test_withdrawOnTheLastSecondOfTheWindow() (gas: 428399)
+[PASS] test_withdrawRequestLapsesAfterItsWindow() (gas: 619757)
+[PASS] test_withdrawWaitsSevenDaysAndCanStillBeDisproved() (gas: 666592)
+Suite result: ok. 16 passed; 0 failed; 0 skipped; finished in 405.55ms (408.60ms CPU time)
+
+Ran 17 tests for test/SplitVault.t.sol:SplitVaultTest
+[PASS] testFuzz_onlyTheRulesPayoutPasses(uint32,uint8,int8) (runs: 1000, μ: 463846, ~: 442997)
+[PASS] test_aBuyerCannotTimeTheCarry() (gas: 540816)
+[PASS] test_changedCircuitStopsClaimsAndKeepsFunds() (gas: 732321)
+[PASS] test_claimForPaysTheHolder() (gas: 480727)
+[PASS] test_createStoresAndPins() (gas: 78972)
+[PASS] test_noSharesNoClaim() (gas: 288447)
+[PASS] test_oneClaimPerHolderPerRound() (gas: 542417)
+[PASS] test_onlyTheOperatorOpensRounds() (gas: 44494)
+[PASS] test_openRoundPaysFeeAndSnapshotsPreviousBlock() (gas: 282355)
+[PASS] test_processorFailureStopsClaimsAndKeepsFunds() (gas: 424913)
+[PASS] test_refusesFeeOnTransferPayToken() (gas: 1435666)
+[PASS] test_refusesTokensWithoutHistory() (gas: 84809)
+[PASS] test_refusesWrongCircuitShapes() (gas: 91949)
+[PASS] test_threeHoldersClaimWhatTheRuleDecides() (gas: 950073)
+[PASS] test_transferAfterSnapshotDoesNotChangeTheRound() (gas: 1159466)
+[PASS] test_windowAndRollOver() (gas: 1166179)
+[PASS] test_wrongPayoutIsRejected() (gas: 523545)
+Suite result: ok. 17 passed; 0 failed; 0 skipped; finished in 399.79ms (405.69ms CPU time)
+
+Ran 1 test for test/SplitVault.t.sol:SplitVaultInvariantTest
+[PASS]
+SplitVaultInvariantTest invariants:
+[PASS] invariant_conservation
+[PASS] invariant_solvent
+ SplitVaultInvariantTest invariants (runs: 256, calls: 16384, reverts: 0)
+
+╭--------------+-----------+-------+---------+----------╮
+| Contract     | Selector  | Calls | Reverts | Discards |
++=======================================================+
+| SplitHandler | claim     | 3294  | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| SplitHandler | move      | 3248  | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| SplitHandler | openRound | 3239  | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| SplitHandler | rollOver  | 3327  | 0       | 0        |
+|--------------+-----------+-------+---------+----------|
+| SplitHandler | wait      | 3276  | 0       | 0        |
+╰--------------+-----------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.04s (6.04s CPU time)
+
+Ran 6 test suites in 6.05s (7.02s CPU time): 47 tests passed, 0 failed, 0 skipped (47 total tests)

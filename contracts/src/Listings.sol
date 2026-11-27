@@ -21,7 +21,9 @@ import {RuleRegistry} from "./RuleRegistry.sol";
 ///   1. `reveal`: a disproved listing's whole bounty, less FEE_BPS, to the hunter who revealed;
 ///      the FEE_BPS part to TREASURY. FEE_BPS is 0 (owner decision D5, 2026-11-25).
 ///   2. `withdraw`: an undisproved listing's whole bounty back to its lister, no sooner than
-///      WITHDRAW_DELAY after the lister asked, so a pending disproof can still land.
+///      WITHDRAW_DELAY after the lister asked and no later than WITHDRAW_WINDOW after that, so a
+///      pending disproof can still land. A request that was not used in its window lapses; the
+///      lister must ask again and wait the full delay again.
 /// The owner can only pause and unpause new listings. Pausing never stops a top-up, a reveal or
 /// a withdrawal, and the owner has no path that moves tokens.
 contract Listings is ReentrancyGuard, Ownable, Pausable {
@@ -29,6 +31,11 @@ contract Listings is ReentrancyGuard, Ownable, Pausable {
     using CircuitIO for bytes;
 
     uint64 public constant WITHDRAW_DELAY = 7 days;
+    /// How long a withdraw request stays usable once its delay has passed. Without it a lister
+    /// could ask on day one and keep the right to withdraw at any later moment, ready to pull the
+    /// bounty the instant a disproof appears in the mempool. With it, every window in which the
+    /// lister can withdraw is announced on chain (WithdrawRequested) 7 days ahead and lasts 3 days.
+    uint64 public constant WITHDRAW_WINDOW = 3 days;
     uint16 public constant MAX_FEE_BPS = 1_000;
     uint16 public constant FEE_BPS = 0;
 
@@ -58,6 +65,7 @@ contract Listings is ReentrancyGuard, Ownable, Pausable {
     error TransferAmountMismatch(uint256 expected, uint256 received);
     error WithdrawNotRequested();
     error WithdrawTooEarly(uint64 at);
+    error WithdrawRequestLapsed(uint64 lapsedAt);
     error AlreadyCommitted();
     error NoCommitment();
     error RevealTooEarly();
@@ -65,6 +73,7 @@ contract Listings is ReentrancyGuard, Ownable, Pausable {
     error InputNotValid();
     error EngineChanged();
     error RuleChanged();
+    error ValidityChanged();
     error NoDifference();
 
     event Listed(
@@ -136,6 +145,7 @@ contract Listings is ReentrancyGuard, Ownable, Pausable {
         if (msg.sender != l.lister) revert NotLister();
         if (l.withdrawAt == 0) revert WithdrawNotRequested();
         if (block.timestamp < l.withdrawAt) revert WithdrawTooEarly(l.withdrawAt);
+        if (block.timestamp > l.withdrawAt + WITHDRAW_WINDOW) revert WithdrawRequestLapsed(l.withdrawAt + WITHDRAW_WINDOW);
         l.status = Status.Withdrawn;
         uint256 amount = l.bounty;
         l.bounty = 0;
@@ -164,6 +174,9 @@ contract Listings is ReentrancyGuard, Ownable, Pausable {
         uint256 want = (uint256(r.nIn) + 7) / 8;
         if (input.length != want) revert InputLength(input.length, want);
         if (r.validity.cpu != address(0)) {
+            // The validity circuit is pinned like the decision circuit: a changed netlist could
+            // accept inputs outside the rule's domain and pay a bounty on them.
+            if (keccak256(ICircuits(r.validity.cpu).netlist(r.validity.id)) != r.validityNetlistHash) revert ValidityChanged();
             if (!ICircuits(r.validity.cpu).eval(r.validity.id, input).bit(0)) revert InputNotValid();
         }
         if (keccak256(ICircuits(l.engine.cpu).netlist(l.engine.id)) != l.engineNetlistHash) revert EngineChanged();

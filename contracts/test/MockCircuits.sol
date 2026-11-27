@@ -13,7 +13,8 @@ contract MockCircuits is ICircuits {
         SplitValidity, // out valid = total != 0 && shares <= total
         Fee10, // rules/split-v1/fee.v: in pot (32); out pot / 10 (32)
         CnRule, // circuit 9: in bonus (32); out tax, net (32 each), floor to the fen
-        CnEngineB // rules/sim-engines/cn_vendor_b.v: rounds half up
+        CnEngineB, // rules/sim-engines/cn_vendor_b.v: rounds half up
+        AlwaysValid // a validity circuit that accepts every input: out bit 0 = 1
     }
 
     struct C {
@@ -62,6 +63,8 @@ contract MockCircuits is ICircuits {
             out[0] = (total != 0 && shares <= total) ? bytes1(0x01) : bytes1(0x00);
         } else if (c.kind == Kind.Fee10) {
             wr(out, 0, rd(input, 0) / 10);
+        } else if (c.kind == Kind.AlwaysValid) {
+            out[0] = bytes1(0x01);
         } else if (c.kind == Kind.CnRule || c.kind == Kind.CnEngineB) {
             uint256 b = rd(input, 0);
             (uint256 rate, uint256 qd) = cnBracket(b);

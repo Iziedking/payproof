@@ -1,0 +1,95 @@
+Resource gate: p6-redeploy-dryrun -> vps
+anvil Version: 1.8.6
+fork block 77004210
+live gas price 20000001 wei
+== 0. live state
+rule 1: ((0x1900801e311184063b9d9C119C9D98AA4950E12c, 8), (0x1900801e311184063b9d9C119C9D98AA4950E12c, 13), 1, 128, 0x5c807eA36fC11a72192d83ecff2b3D4746767612, 0x2e4c44e912da662903c6ebf368ca177c1eb77ebbb4d6838069fc7a14af6be5b7, 0x9c6ecd5fbeea33418503a7cb68e5842f75f387d6f14a63c4164654f6afa6a1cb, "split-v1")
+rule 2: ((0x1900801e311184063b9d9C119C9D98AA4950E12c, 9), (0x0000000000000000000000000000000000000000, 0), 64, 32, 0x5c807eA36fC11a72192d83ecff2b3D4746767612, 0x503c5c5010b765f8e0ba96ce4530fc4cba9c108597a83752532d1d111f12e537, 0x0000000000000000000000000000000000000000000000000000000000000000, "cn-bonus-2023-30")
+shares now: 40 30 30 of 100
+deployer before: OKB 30672991327998148 wei, USDT0 202000
+holder 0x6E0A5DD087e451620601C5c03cc0c6AB94b709F5 before: OKB 231422701571140 wei
+holder 0xdbf10E16E30D681f2926546401e7E85869898008 before: OKB 285534684276740 wei
+holder 0x5AB0bB350C9Dc781C404d9eb5d8C5772411b7E51 before: OKB 233703541685182 wei
+SIMULATED funding on the fork: deployer USDT0 set to 2000000 (live it holds 202000; it needs 2000000 for the round and the bounty)
+== 1. fund the holders for gas (deployer -> holders)
+fund h1: status 1 gas 21000
+fund h2: status 1 gas 21000
+fund h3: status 1 gas 21000
+== 2. redeploy SplitVault and Listings
+Warning: Found invalid setup function "setup()" did you mean "setUp()"?
+  VAULT 0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5
+  LISTINGS 0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f
+Estimated total gas used for script: 5783680
+Estimated amount required: 0.00011567360578368 ETH
+== 3. setup: split and engine B listing
+Warning: Found invalid setup function "setup()" did you mean "setUp()"?
+  SPLIT_ID 1
+  LISTING_ID 1
+Estimated total gas used for script: 5210576
+Estimated amount required: 0.000104211525210576 ETH
+== 4. open round 1 (100 units) as the operator
+approve vault: status 1 gas 53365
+openRound: status 1 gas 4126922
+round: (100, 10, 0, 100, 77004219 [7.7e7], 1796378079 [1.796e9], 0, false)
+== 5. a holder is not the operator: opening a round is refused
+holder 2 openRound(1): refused, as it must be
+== 6. claims: the rule gives 34, 25, 25 for shares 40, 30, 30 of 100
+claim h1: status 1 gas 98313080
+claim h2: status 1 gas 98301594
+claim h3: status 1 gas 98301594
+== 7. holder 2 disproves SIMULATED engine B with a bonus of 17 fen
+commit: status 1 gas 45986
+reveal: status 1 gas 17358590
+== end
+holder 0x6E0A5DD087e451620601C5c03cc0c6AB94b709F5 after: OKB 465161003258060 wei, USDT0 760000 [7.6e5]
+holder 0xdbf10E16E30D681f2926546401e7E85869898008 after: OKB 571411168570570 wei, USDT0 2500000 [2.5e6]
+holder 0x5AB0bB350C9Dc781C404d9eb5d8C5772411b7E51 after: OKB 467671563383588 wei, USDT0 420000 [4.2e5]
+deployer after: OKB 23424300155563590 wei
+{
+  "forkBlock": 77004210,
+  "gasPrice": "20000001",
+  "vault": "0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5",
+  "listings": "0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f",
+  "split": 1,
+  "listing": 1,
+  "payouts": [
+    34,
+    25,
+    25
+  ],
+  "shares": [
+    40,
+    30,
+    30
+  ],
+  "transactions": 15,
+  "gasTotal": "324755402",
+  "okbTotal": "0.006495",
+  "gasBySender": {
+    "0x5c807ea36fc11a72192d83ecff2b3d4746767612": {
+      "gas": "12434558",
+      "okb": "0.000249"
+    },
+    "0x6e0a5dd087e451620601c5c03cc0c6ab94b709f5": {
+      "gas": "98313080",
+      "okb": "0.001966"
+    },
+    "0xdbf10e16e30d681f2926546401e7e85869898008": {
+      "gas": "115706170",
+      "okb": "0.002314"
+    },
+    "0x5ab0bb350c9dc781c404d9eb5d8c5772411b7e51": {
+      "gas": "98301594",
+      "okb": "0.001966"
+    }
+  },
+  "holderFunding": [
+    "2200000000000000",
+    "2600000000000000",
+    "2200000000000000"
+  ],
+  "deployerOkbBefore": "30672991327998148",
+  "deployerOkbAfter": "23424300155563590",
+  "simulated": true
+}
+redeploy dry run: redeploy, setup, round by the operator, refusal for a holder, 3 claims and the engine B disproof passed on the fork

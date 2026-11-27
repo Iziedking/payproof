@@ -53,6 +53,7 @@ contract ForkXLayerTest is Test {
 
         CircuitRef[] memory refs = new CircuitRef[](5);
         for (uint64 i = 0; i < 5; i++) refs[i] = CircuitRef(CIRCUITS, 3 + i);
+        vm.prank(funder); // the funder is the operator: only the operator opens rounds
         uint256 splitId = vault.createSplit(rule, CircuitRef(address(feeCpu), 1), refs, address(shares), address(pay), 1 days);
         vm.roll(block.number + 1);
         vm.prank(funder);

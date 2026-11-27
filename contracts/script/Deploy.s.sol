@@ -48,6 +48,23 @@ contract Deploy is Script {
         console.log("CN_RULE", cnRule);
     }
 
+    /// P6 redeploy (2026-11-27), after the outside read: only SplitVault and Listings changed, so
+    /// both are deployed again on the existing RuleRegistry (REGISTRY), which keeps its rules and
+    /// its 17 proof attestations; the ShareToken is kept too. Env: REGISTRY, TREASURY.
+    function redeploy() external {
+        RuleRegistry reg = RuleRegistry(vm.envAddress("REGISTRY"));
+        address treasury = vm.envAddress("TREASURY");
+        require(reg.ruleCount() >= 2, "REGISTRY has no split-v1 and cn-bonus rules");
+
+        vm.startBroadcast();
+        SplitVault vault = new SplitVault(reg, treasury);
+        Listings lst = new Listings(reg, treasury, msg.sender);
+        vm.stopBroadcast();
+
+        console.log("VAULT", address(vault));
+        console.log("LISTINGS", address(lst));
+    }
+
     function setup() external {
         SplitVault vault = SplitVault(vm.envAddress("VAULT"));
         Listings lst = Listings(vm.envAddress("LISTINGS"));

@@ -1,0 +1,22 @@
+Compiling 46 files with Solc 0.8.28
+Solc 0.8.28 finished in 1.81s
+Compiler run successful!
+
+Ran 3 tests for test/Regression.t.sol:RegressionTest
+[FAIL: next call did not revert as expected] test_regression_onlyTheOperatorOpensRounds() (gas: 2476434)
+[FAIL: next call did not revert as expected] test_regression_revealChecksTheValidityHash() (gas: 758525)
+[FAIL: next call did not revert as expected] test_regression_withdrawRequestLapses() (gas: 561051)
+Suite result: FAILED. 0 passed; 3 failed; 0 skipped; finished in 3.89ms (3.51ms CPU time)
+
+Ran 1 test suite in 13.48ms (3.89ms CPU time): 0 tests passed, 3 failed, 0 skipped (3 total tests)
+
+Failing tests:
+Encountered 3 failing tests in test/Regression.t.sol:RegressionTest
+[FAIL: next call did not revert as expected] test_regression_onlyTheOperatorOpensRounds() (gas: 2476434)
+[FAIL: next call did not revert as expected] test_regression_revealChecksTheValidityHash() (gas: 758525)
+[FAIL: next call did not revert as expected] test_regression_withdrawRequestLapses() (gas: 561051)
+
+Encountered a total of 3 failing tests, 0 tests succeeded
+
+Tip: Run `forge test --rerun` to retry only the 3 failed tests
+Tip: Run `forge test --debug --match-test <TEST_NAME>` to inspect one failing test in the debugger

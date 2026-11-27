@@ -1,0 +1,302 @@
+No files changed, compilation skipped
+
+╭--------------+------------------+-------------------+--------------------+---------------------╮
+| Contract     | Runtime Size (B) | Initcode Size (B) | Runtime Margin (B) | Initcode Margin (B) |
++================================================================================================+
+| Listings     | 8,940            | 9,332             | 15,636             | 39,820              |
+|--------------+------------------+-------------------+--------------------+---------------------|
+| MockCircuits | 3,914            | 3,942             | 20,662             | 45,210              |
+|--------------+------------------+-------------------+--------------------+---------------------|
+| MockToken    | 1,443            | 1,990             | 23,133             | 47,162              |
+|--------------+------------------+-------------------+--------------------+---------------------|
+| RuleRegistry | 4,192            | 4,220             | 20,384             | 44,932              |
+|--------------+------------------+-------------------+--------------------+---------------------|
+| ShareToken   | 3,493            | 5,838             | 21,083             | 43,314              |
+|--------------+------------------+-------------------+--------------------+---------------------|
+| SplitVault   | 10,790           | 11,021            | 13,786             | 38,131              |
+╰--------------+------------------+-------------------+--------------------+---------------------╯
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+    ╭▸ src/SplitVault.sol:138:41
+    │
+138 │     constructor(RuleRegistry registry_, address treasury) {
+    │                                         ━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:188:27
+    │
+188 │         r.snapshotBlock = uint64(block.number - 1);
+    │                           ━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:191:22
+    │
+191 │         r.deadline = uint64(block.timestamp) + s.claimWindow;
+    │                      ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/SplitVault.sol:212:13
+    │
+212 │         if (block.timestamp <= r.deadline) revert ClaimWindowOpen(r.deadline);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[calls-loop]: external call inside a loop
+    ╭▸ src/SplitVault.sol:265:46
+    │
+265 │         p.push(Pinned(c.cpu, c.id, keccak256(ICircuits(c.cpu).netlist(c.id))));
+    │                                              ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/calls-loop
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:273:16
+    │
+273 │         return uint32(uint256(deposit) + fromCarry);
+    │                ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:280:16
+    │
+280 │         return uint32(total);
+    │                ━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:292:17
+    │
+292 │         return (uint32(fee256), uint32(protocol256));
+    │                 ━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:292:33
+    │
+292 │         return (uint32(fee256), uint32(protocol256));
+    │                                 ━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/SplitVault.sol:302:13
+    │
+302 │         if (block.timestamp > r.deadline) revert ClaimWindowClosed(r.deadline);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:311:75
+    │
+311 │         bytes memory out = ICircuits(d.cpu).eval(d.id, claimInputs(r.pot, uint32(shares), r.totalShares, payout));
+    │                                                                           ━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/Circuits.sol:32:34
+   │
+32 │             buf[at + i] = bytes1(uint8(value >> (8 * i)));
+   │                                  ━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint8' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/SplitVault.sol:321:48
+    │
+321 │         emit Claimed(splitId, roundId, holder, uint32(shares), payout, msg.sender);
+    │                                                ━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint32' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[unsafe-typecast]: typecast can truncate values
+   ╭▸ src/Circuits.sol:62:22
+   │
+62 │         uint8 mask = uint8((1 << rest) - 1);
+   │                      ━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ├ note: consider disabling this lint if you're certain the cast is safe
+   │       
+   │       // casting to 'uint8' is safe because [explain why]
+   │       // forge-lint: disable-next-line(unsafe-typecast)
+   │       
+   │       
+   ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[calls-loop]: external call inside a loop
+    ╭▸ src/SplitVault.sol:344:27
+    │
+344 │             if (keccak256(ICircuits(p[i].cpu).netlist(p[i].id)) != p[i].netlistHash) revert CircuitChanged(p[i].cpu, p[i].id);
+    │                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/calls-loop
+
+warning[require-revert-in-loop]: `require` or `revert` inside a loop
+    ╭▸ src/SplitVault.sol:344:86
+    │
+344 │             if (keccak256(ICircuits(p[i].cpu).netlist(p[i].id)) != p[i].netlistHash) revert CircuitChanged(p[i].cpu, p[i].id);
+    │                                                                                      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/require-revert-in-loop
+
+warning[unused-return]: return value of an external call is not used
+    ╭▸ src/SplitVault.sol:349:43
+    │
+349 │         (uint32 gotIn, uint32 gotOut,,) = ICircuits(c.cpu).circuitInfo(c.id);
+    │                                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[missing-zero-check]: address parameter is used in a state write or value transfer without a zero-address check
+   ╭▸ src/Listings.sol:97:41
+   │
+97 │     constructor(RuleRegistry registry_, address treasury, address owner_) Ownable(owner_) {
+   │                                         ━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/missing-zero-check
+
+warning[unused-return]: return value of an external call is not used
+    ╭▸ src/Listings.sol:111:39
+    │
+111 │         (uint32 eIn, uint32 eOut,,) = ICircuits(engine.cpu).circuitInfo(engine.id);
+    │                                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[uninitialized-local]: local variable is read before being initialized
+   ╭▸ src/RuleRegistry.sol:76:96
+   │
+76 │         _rules[ruleId] = Rule(decision, validity, decisionBits, nIn, msg.sender, decisionHash, validityHash, uri);
+   │                                                                                                ━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/uninitialized-local
+
+warning[unused-return]: return value of an external call is not used
+   ╭▸ src/RuleRegistry.sol:65:39
+   │
+65 │         (uint32 nIn, uint32 nOut,,) = ICircuits(decision.cpu).circuitInfo(decision.id);
+   │                                       ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[unused-return]: return value of an external call is not used
+   ╭▸ src/RuleRegistry.sol:70:43
+   │
+70 │             (uint32 vIn, uint32 vOut,,) = ICircuits(validity.cpu).circuitInfo(validity.id);
+   │                                           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/unused-return
+
+warning[unsafe-typecast]: typecast can truncate values
+    ╭▸ src/Listings.sol:139:24
+    │
+139 │         l.withdrawAt = uint64(block.timestamp) + WITHDRAW_DELAY;
+    │                        ━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ├ note: consider disabling this lint if you're certain the cast is safe
+    │       
+    │       // casting to 'uint64' is safe because [explain why]
+    │       // forge-lint: disable-next-line(unsafe-typecast)
+    │       
+    │       
+    ╰ help: https://getfoundry.sh/forge/linting/unsafe-typecast
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/Listings.sol:147:13
+    │
+147 │         if (block.timestamp < l.withdrawAt) revert WithdrawTooEarly(l.withdrawAt);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/Listings.sol:148:13
+    │
+148 │         if (block.timestamp > l.withdrawAt + WITHDRAW_WINDOW) revert WithdrawRequestLapsed(l.withdrawAt + WITHDRAW_WINDOW);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Listings.t.sol:173:17
+    │
+173 │         vm.warp(block.timestamp + 7 days + 3 days + 1);
+    │         ────────━━━━━━━━━━━━━━━─────────────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+
+warning[environment-read-across-mutation]: `block.timestamp` may be reused across `vm.warp`
+    ╭▸ test/Listings.t.sol:176:17
+    │
+176 │         vm.warp(block.timestamp + 7 days - 1);
+    │         ────────━━━━━━━━━━━━━━━────────────── `vm.warp` changes this environment here
+    │
+    ├ help: capture it with `vm.getBlockTimestamp()` instead
+    ╰ help: https://getfoundry.sh/forge/linting/environment-read-across-mutation
+

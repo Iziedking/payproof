@@ -23,7 +23,9 @@ import {IShareHistory} from "./ShareToken.sol";
 ///      has left for holders.
 /// Nothing else moves tokens out. There is no owner and no admin function. What a round does
 /// not pay out is moved by `rollOver` into the split's carry, which the next round adds to its
-/// pot; it never goes to the operator or to the treasury.
+/// pot; it never goes to the operator or to the treasury. Only the split's operator opens
+/// rounds, so only the operator decides when the carry is paid out; if the operator stops, the
+/// carry stays in the vault.
 ///
 /// Amounts are counted in the vault unit, 0.01 of the pay token (owner decision 2026-11-19),
 /// because the circuits take 32-bit whole numbers. The pay token must have at least 2 decimals
@@ -86,6 +88,7 @@ contract SplitVault is ReentrancyGuard {
     error CircuitChanged(address cpu, uint64 id);
     error ZeroClaimWindow();
     error ZeroDeposit();
+    error NotOperator(address caller);
     error AmountTooLarge(uint256 amount);
     error NoShares();
     error TransferAmountMismatch(uint256 expected, uint256 received);
@@ -167,12 +170,15 @@ contract SplitVault is ReentrancyGuard {
         emit SplitCreated(splitId, ruleId, msg.sender, shareToken, payToken, fee, claimWindow);
     }
 
-    /// Opens a round with `deposit` vault units pulled from the caller (anyone may open a round
-    /// on any split). The snapshot is the previous block, so nobody can move shares into the
-    /// snapshot in the same transaction. The pot is the deposit plus as much of the split's
-    /// carry as fits in 32 bits.
+    /// Opens a round with `deposit` vault units pulled from the split's operator. Only the
+    /// operator opens rounds: the pot takes in the whole carry, and if anyone could open a round,
+    /// someone could buy shares, open a round with the smallest deposit one block later and
+    /// collect a share of the carry at a snapshot they chose. The snapshot is the previous block,
+    /// so nobody can move shares into the snapshot in the same transaction. The pot is the
+    /// deposit plus as much of the split's carry as fits in 32 bits.
     function openRound(uint256 splitId, uint32 deposit) external nonReentrant returns (uint256 roundId) {
         Split storage s = _split(splitId);
+        if (msg.sender != s.operator) revert NotOperator(msg.sender);
         if (deposit == 0) revert ZeroDeposit();
         _checkPinned(splitId);
 

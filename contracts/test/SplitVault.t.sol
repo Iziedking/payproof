@@ -21,6 +21,7 @@ contract SplitBase is Test {
     address funder = makeAddr("funder");
     address treasury = makeAddr("treasury");
     uint256 constant UNIT = 1e16; // 0.01 of an 18-decimal token
+    uint256 constant OP_START = 1_000_000 * 1e18; // the operator funds the rounds
 
     MockCircuits cpu;
     RuleRegistry reg;
@@ -49,6 +50,9 @@ contract SplitBase is Test {
         pay.mint(funder, 1_000_000 * 1e18);
         vm.prank(funder);
         pay.approve(address(vault), type(uint256).max);
+        pay.mint(op, OP_START);
+        vm.prank(op);
+        pay.approve(address(vault), type(uint256).max);
 
         vm.prank(op);
         splitId = vault.createSplit(1, CircuitRef(address(cpu), 20), refs(), address(shares), address(pay), 1 days);
@@ -61,7 +65,7 @@ contract SplitBase is Test {
     }
 
     function open(uint32 deposit) internal returns (uint256 roundId) {
-        vm.prank(funder);
+        vm.prank(op);
         roundId = vault.openRound(splitId, deposit);
     }
 }
@@ -82,7 +86,7 @@ contract SplitVaultTest is SplitBase {
         assertEq(rd.protocolFee, 0);
         assertEq(rd.snapshotBlock, 100);
         assertEq(rd.totalShares, 100);
-        assertEq(pay.balanceOf(op), 1_000 * UNIT);
+        assertEq(pay.balanceOf(op), OP_START - 10_000 * UNIT + 1_000 * UNIT);
         assertEq(pay.balanceOf(treasury), 0);
         assertEq(pay.balanceOf(address(vault)), 9_000 * UNIT);
     }
@@ -173,7 +177,7 @@ contract SplitVaultTest is SplitBase {
         vault.rollOver(splitId, r);
         // pot 10,000 - fee 1,000 - claimed 4,250 = 4,750 rolled over; never to the operator.
         assertEq(vault.split(splitId).carry, 4_750);
-        assertEq(pay.balanceOf(op), 1_000 * UNIT);
+        assertEq(pay.balanceOf(op), OP_START - 10_000 * UNIT + 1_000 * UNIT);
         vm.expectRevert(SplitVault.AlreadyRolledOver.selector);
         vault.rollOver(splitId, r);
 
@@ -184,6 +188,29 @@ contract SplitVaultTest is SplitBase {
         assertEq(vault.split(splitId).carry, 0);
         vm.prank(b);
         vault.claim(splitId, r2, payoutOf(14_750, 30, 100));
+    }
+
+    /// Only the operator opens rounds. On the old code anyone could, so this test fails there.
+    function test_onlyTheOperatorOpensRounds() public {
+        vm.expectRevert(abi.encodeWithSelector(SplitVault.NotOperator.selector, funder));
+        vm.prank(funder);
+        vault.openRound(splitId, 10_000);
+    }
+
+    /// The carry sweep: a buyer takes shares just before opening a tiny round that would pull in
+    /// the whole carry. The buyer cannot open the round; only the operator can.
+    function test_aBuyerCannotTimeTheCarry() public {
+        uint256 r = open(10_000);
+        vm.warp(block.timestamp + 1 days + 1);
+        vault.rollOver(splitId, r);
+        assertEq(vault.split(splitId).carry, 9_000);
+        vm.prank(a);
+        shares.transfer(funder, 50);
+        vm.roll(block.number + 1);
+        vm.expectRevert(abi.encodeWithSelector(SplitVault.NotOperator.selector, funder));
+        vm.prank(funder);
+        vault.openRound(splitId, 1);
+        assertEq(vault.split(splitId).carry, 9_000);
     }
 
     function test_changedCircuitStopsClaimsAndKeepsFunds() public {
@@ -222,6 +249,7 @@ contract SplitVaultTest is SplitBase {
         skim.mint(funder, 1e24);
         vm.prank(funder);
         skim.approve(address(vault), type(uint256).max);
+        vm.prank(funder);
         uint256 s2 = vault.createSplit(1, CircuitRef(address(cpu), 20), refs(), address(shares), address(skim), 1 days);
         vm.expectRevert(abi.encodeWithSelector(SplitVault.TransferAmountMismatch.selector, 10_000 * UNIT, 9_900 * UNIT));
         vm.prank(funder);
@@ -235,7 +263,7 @@ contract SplitVaultTest is SplitBase {
 
     function testFuzz_onlyTheRulesPayoutPasses(uint32 deposit, uint8 who, int8 off) public {
         deposit = uint32(bound(deposit, 1, type(uint32).max / 2));
-        pay.mint(funder, uint256(deposit) * UNIT);
+        pay.mint(op, uint256(deposit) * UNIT);
         uint256 r = open(deposit);
         address h = [a, b, c][bound(who, 0, 2)];
         uint256 sh = shares.balanceOf(h);
@@ -322,7 +350,7 @@ contract SplitVaultInvariantTest is SplitBase {
 
     function setUp() public override {
         super.setUp();
-        handler = new SplitHandler(vault, shares, pay, splitId, funder, [a, b, c]);
+        handler = new SplitHandler(vault, shares, pay, splitId, op, [a, b, c]);
         targetContract(address(handler));
     }
 
