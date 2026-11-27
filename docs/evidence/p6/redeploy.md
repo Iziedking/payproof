@@ -102,6 +102,11 @@ Each result was read back from https://xlayerrpc.okx.com before the next command
 | Fund h1, h2, h3 with 0.0022, 0.0026, 0.0022 OKB | deployer | nonces 548, 549, 550 (hashes to be read from the explorer) | | 21,000 each | 21,000 each |
 | Deploy SplitVault `0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5` | deployer | 0x3801c0cc28317f8690cffc223e1d56336897a1792b670522b154a70fdb02a082 | 77,018,148 | 2,411,261 | 2,411,261 |
 | Deploy Listings `0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f` | deployer | 0xa7285ef53cfb4bf9eda7ea1e9b531d40316e6ebb61ea2cfb2d81b256cb62eb8e | 77,018,150 | 2,037,724 | 2,037,724 |
+| Create split 1 (operator: deployer) | deployer | 0x5d9238f1410db0e9914f36ec4eb4b9be345579f6a016f23698762a145a43d72d | 77,047,461 | 3,177,592 | 3,177,592 |
+| Approve the 1.00 USDT0 bounty | deployer | 0xcf8b903ec96921ccb25699b603831353ee8cf31743e8654ee9adf4ca4ca12f33 | 77,047,480 | 53,365 | 53,365 |
+| List SIMULATED engine B (circuit 16), listing 1, bounty 1.00 USDT0 | deployer | 0x0828cc4c3ea805aea71453ea49533e6140f28b8b88a962d2df90f921c040ad29 | 77,047,486 | 511,329 | 511,329 |
+| Approve the vault for the 1.00 USDT0 deposit | deployer | 0x81141fbaa62bb4b3262f3309561aa44cd115d92d78d12fba3a1ac62d5ef2ce34 | 77,048,786 | 53,365 | 53,365 |
+| Open round 1 with 1.00 USDT0 (pot 100, fee 10 paid to the operator, snapshot block 77,048,853, claim deadline 2026-12-04 22:18:10 UTC) | deployer | 0xe1f8a69b8e0de8f967d1a330e7f81efa4d5d79dce0b01b3ad6c824dd742aa81e | 77,048,854 | 4,126,922 | 4,126,922 |
 
 Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is the kept
 RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
@@ -112,3 +117,5 @@ Source verification: both contracts were submitted with `forge verify-contract -
 (the P4 settings, constructor arguments from `cast abi-encode`). On 2026-11-27 both OKLink contract
 pages show "Contract source code verified", contract names SplitVault and Listings, compiler
 v0.8.28+commit.7893614a.
+
+After setup: Listings holds the 1.00 USDT0 bounty; the deployer holds 1.042 USDT0 and 0.023508 OKB. The first setup attempt stopped in forge's own simulation on an RPC timeout (xlayerrpc.okx.com) and sent nothing (nonce stayed 553); the second used https://rpc.xlayer.tech.
