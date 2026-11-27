@@ -1,0 +1,113 @@
+{
+  "fontTools": "4.68.0",
+  "sourceFiles": [
+    "app/index.html",
+    "app/landing/index.html",
+    "app/landing/landing.js",
+    "app/src/App.tsx",
+    "app/src/auth/SignIn.tsx",
+    "app/src/auth/session.ts",
+    "app/src/chain/circuits.ts",
+    "app/src/chain/engine.test.ts",
+    "app/src/chain/engine.ts",
+    "app/src/chain/live.ts",
+    "app/src/chain/node-fs.d.ts",
+    "app/src/chain/read.ts",
+    "app/src/chain/useEngine.ts",
+    "app/src/chain/xlayer.ts",
+    "app/src/check.ts",
+    "app/src/components.tsx",
+    "app/src/i18n/en.json",
+    "app/src/i18n/i18n.tsx",
+    "app/src/i18n/zh.json",
+    "app/src/live-ui.tsx",
+    "app/src/main.tsx",
+    "app/src/pages/CheckPay.tsx",
+    "app/src/pages/CheckPayout.tsx",
+    "app/src/pages/Engines.tsx",
+    "app/src/pages/Hunt.tsx",
+    "app/src/pages/Profile.tsx",
+    "app/src/pages/Proofs.tsx",
+    "app/src/pages/Result.tsx",
+    "app/src/pages/Rule.tsx",
+    "app/src/pages/Rules.tsx",
+    "app/src/pages/Run.tsx",
+    "app/src/pages/Splits.tsx",
+    "app/src/proofs/proofs.test.ts",
+    "app/src/proofs/proofs.ts",
+    "app/src/proofs/records.json",
+    "app/src/router.ts",
+    "app/src/ruleInfo.ts",
+    "app/src/rules/cnBonus.ts",
+    "app/src/rules/money.ts",
+    "app/src/rules/ngPaye.ts",
+    "app/src/rules/rules.test.ts",
+    "app/src/saved.ts"
+  ],
+  "latinChars": 111,
+  "cjkChars": 563,
+  "fonts": [
+    {
+      "file": "bricolage-grotesque-700.woff2",
+      "source": "BricolageGrotesque[opsz,wdth,wght].ttf",
+      "family": "Bricolage Grotesque",
+      "weight": "700",
+      "limits": {
+        "wght": 700,
+        "wdth": 100
+      },
+      "bytes": 33972,
+      "sha256": "d374878bb9f4fa4ef8605a6e3ba922e16349ab53a8ba1e38a28db15669dd724b",
+      "glyphs": 195,
+      "missing": "▾"
+    },
+    {
+      "file": "figtree-400-600.woff2",
+      "source": "Figtree[wght].ttf",
+      "family": "Figtree",
+      "weight": "400 600",
+      "limits": {
+        "wght": [
+          400,
+          600
+        ]
+      },
+      "bytes": 13080,
+      "sha256": "4cd858068f9c447a32bcd45980f01004f5d8304b2c7fc29a4ece5376691651b8",
+      "glyphs": 179,
+      "missing": "₦▾"
+    },
+    {
+      "file": "jetbrains-mono-400-500.woff2",
+      "source": "JetBrainsMono[wght].ttf",
+      "family": "JetBrains Mono",
+      "weight": "400 500",
+      "limits": {
+        "wght": [
+          400,
+          500
+        ]
+      },
+      "bytes": 25136,
+      "sha256": "f90513c12dd64c9c4b5e1275b1fbfa82bc806e062c8dfb797ae7017f295ca5a0",
+      "glyphs": 289,
+      "missing": "₦"
+    },
+    {
+      "file": "noto-sans-sc-400-500.woff2",
+      "source": "NotoSansSC[wght].ttf",
+      "family": "Noto Sans SC",
+      "weight": "400 500",
+      "limits": {
+        "wght": [
+          400,
+          500
+        ]
+      },
+      "bytes": 126192,
+      "sha256": "68e7c55ac5a2577d06a02004ca8ed7c50a6dff2dea39b0cd9b9233251fd05304",
+      "glyphs": 586,
+      "missing": ""
+    }
+  ]
+}
