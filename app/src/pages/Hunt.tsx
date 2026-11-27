@@ -27,7 +27,13 @@ export function Hunt({ id }: { id: number }) {
   const { step, run } = useSteps()
   const [n, setN] = useState(0)
   const s = useRead(async () => {
-    const l = await readListing(id)
+    // A listing number that was never made makes the contract call revert. The chain was read
+    // fine, so this is "no such listing", not a read error.
+    let l
+    try { l = await readListing(id) } catch (e) {
+      if (/revert/i.test(e instanceof Error ? e.message : String(e))) return null
+      throw e
+    }
     const ref = ENGINE_REFS[Number(l.engine.id)]
     if (!ref || l.ruleId !== 2n) return { l, ref: null, rule: null, eng: null }
     const [rb, eb] = await Promise.all([readNetlist(CN_ANSWER), readNetlist(ref)])
@@ -46,6 +52,13 @@ export function Hunt({ id }: { id: number }) {
       <p className="crumbs"><a href={href('/engines')}>{t('nav.engines')}</a> / {t('hunt.crumb', { id })}</p>
       <ReadState s={s}>{() => {
         if (s.status !== 'ok') return null
+        if (s.data === null) return (
+          <div className="narrow">
+            <h1 className="h2">{t('hunt.missing', { id })}</h1>
+            <p className="lede">{t('hunt.missingBody')}</p>
+            <p><a className="btn btn-ink" href={href('/engines')}>{t('hunt.backEngines')}</a></p>
+          </div>
+        )
         const { l, ref, rule, eng } = s.data
         const outs = (b: number): [Out, Out] | null => rule && eng ? [rule({ bonus: BigInt(b) }) as Out, eng({ bonus: BigInt(b) }) as Out] : null
         const bonus = parsed.kind === 'ok' ? parsed.value : null

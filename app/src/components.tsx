@@ -63,7 +63,7 @@ export function AppBar({ path, session }: { path: string; session: Session | nul
     <header className={session ? 'bar' : 'bar guest'}>
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t('nav.skip')}</a>
       <div className="bar-row">
-        <a className="lockup" href={href('/check/pay')} aria-label="Payproof">
+        <a className="lockup" href="../index.html" aria-label={t('foot.site')}>
           <Mark /> <span>Payproof</span>
         </a>
         <nav className="tabs" aria-label="Main">

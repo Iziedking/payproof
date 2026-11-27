@@ -97,8 +97,6 @@
   "res.disclaimer": "Not tax advice. Saved results stay on this device. The figures in this link sit after the #, which browsers never send to a server.",
   "res.bad": "This link does not hold a result we can read.",
   "res.badHint": "It may have been cut short when it was copied. Start a new check instead.",
-  "soon.title": "{page} is not built yet",
-  "soon.body": "This page is part of the plan and is being built. Nothing here works yet, so there is nothing to show.",
   "soon.back": "Check my pay",
   "foot.note": "Pay and payout rules on X Layer, checked by anyone.",
   "foot.site": "About Payproof",
@@ -141,7 +139,6 @@
   "rules.title": "Rules",
   "rules.lede": "Each rule is our written reading of a published source, built as a circuit on X Layer. Check your own figures against it, see how it reached its answer, and see what has been proved about it so far.",
   "rules.read": "Read the rule",
-  "rules.payoutSoon": "Check a payout · not built yet",
   "rules.note": "A rule here is our reading, not tax advice. Each page names its source and every open point. \"Proved\" means a solver showed a fact holds for every valid input of the circuit on X Layer; until then a page says \"tested\".",
   "rule.missing": "There is no rule with this name.",
   "rule.missingHint": "The link may be cut short. Pick a rule from the list instead.",
@@ -521,5 +518,8 @@
   "foot.zhReview": "",
   "foot.legal": "© 2026 Payproof. Not tax advice.",
   "foot.github": "GitHub",
-  "foot.x": "X @payproofhq"
+  "foot.x": "X @payproofhq",
+  "hunt.missing": "No listing {id}",
+  "hunt.missingBody": "There is no engine listed under this number.",
+  "hunt.backEngines": "See the listed engines"
 }

@@ -26,7 +26,7 @@ export function Splits() {
               <div className="row"><dt>{t('splits.operator')}</dt><dd><Addr a={sp.operator} /></dd></div>
               <div className="row"><dt>{t('splits.shares')}</dt><dd><Addr a={sp.shareToken} /></dd></div>
               <div className="row"><dt>{t('splits.token')}</dt><dd>{sp.symbol} <Addr a={sp.payToken} /></dd></div>
-              <div className="row"><dt>{t('splits.circuits')}</dt><dd className="mono">{t('splits.circuitsVal', { fee: FEE_CIRCUIT })}</dd></div>
+              <div className="row"><dt>{t('splits.circuits')}</dt><dd className="mono wrap">{t('splits.circuitsVal', { fee: FEE_CIRCUIT })}</dd></div>
               <div className="row"><dt>{t('splits.window')}</dt><dd className="mono">{t('splits.days', { n: Number(sp.claimWindow) / 86400 })}</dd></div>
               <div className="row"><dt>{t('splits.carry')}</dt><dd className="mono">{vaultUnits(sp.carry, sp)} {sp.symbol}</dd></div>
             </dl>

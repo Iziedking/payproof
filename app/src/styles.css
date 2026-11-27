@@ -390,3 +390,7 @@ main { flex: 1; }
 @media (min-width: 601px) { .bar.guest .signin { display: inline-block; } }
 .menu .menu-signin { display: none; }
 @media (max-width: 600px) { .menu .menu-signin { display: block; } }
+/* Audit fixes, 2026-11-27: a long mono value may wrap; wide tables scroll inside their box. */
+.row dd.mono.wrap { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.scroll-x { max-width: 100%; min-width: 0; position: relative; } /* keeps hidden labels inside the scroll box */
+.live-page > * { min-width: 0; max-width: 100%; }

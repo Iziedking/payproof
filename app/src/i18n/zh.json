@@ -97,8 +97,6 @@
   "res.disclaimer": "这不是税务建议。保存的结果只留在本设备。链接里的金额位于 # 之后，浏览器不会把这部分发送给服务器。",
   "res.bad": "这个链接里没有可以读取的结果。",
   "res.badHint": "可能是复制时被截断了。请重新核对一次。",
-  "soon.title": "{page} 尚未建成",
-  "soon.body": "这个页面在计划之中，正在建设。这里还没有可用的功能，所以暂时没有内容。",
   "soon.back": "核对我的工资",
   "foot.note": "工资与分配规则上链 X Layer，人人都能核对。",
   "foot.site": "关于 Payproof",
@@ -141,7 +139,6 @@
   "rules.title": "规则",
   "rules.lede": "每条规则都是我们对一份公开文件的书面理解，并做成了 X Layer 上的电路。你可以用自己的数字核对，查看它如何得出结果，以及目前已经证明了什么。",
   "rules.read": "阅读规则",
-  "rules.payoutSoon": "核对分配 · 尚未上线",
   "rules.note": "这里的规则是我们的理解，不是税务建议。每页都写明来源和所有待定问题。“已证明”指求解器证明某个性质对 X Layer 上电路的每个有效输入都成立；在此之前页面只写“已测试”。",
   "rule.missing": "没有这个名称的规则。",
   "rule.missingHint": "链接可能不完整。请从列表中选择规则。",
@@ -521,5 +518,8 @@
   "foot.zhReview": "中文译文尚待母语审校。",
   "foot.legal": "© 2026 Payproof。不构成税务建议。",
   "foot.github": "GitHub",
-  "foot.x": "X @payproofhq"
+  "foot.x": "X @payproofhq",
+  "hunt.missing": "没有上架 {id}",
+  "hunt.missingBody": "这个编号下没有上架的引擎。",
+  "hunt.backEngines": "查看已上架的引擎"
 }
