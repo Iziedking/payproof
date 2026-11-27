@@ -76,3 +76,16 @@ transaction with its gas, the run log).
 Not run yet. Each command is sent by the owner from `contracts/`, one at a time; the agent reads
 each result back before the next. Gas limits are set by hand because the public RPC does not
 estimate calls as heavy as a claim.
+
+### Step 0: the holders send their USDT0 back (owner's choice, 2026-11-27)
+
+Live read at block 77,005,685: the deployer holds 0.030673 OKB and 0.202 USDT0; h1, h2 and h3 hold
+0.42, 1.25 and 0.17 USDT0 and 0.000231, 0.000286 and 0.000234 OKB. A USDT0 transfer to the
+deployer estimates at 44,395 gas from each holder (`eth_estimateGas`, live), which is
+0.00000089 OKB at 20,000,001 wei, so each holder pays it from what it holds. Each holder sends its
+whole USDT0 balance back (1.84 in all), leaving the deployer 2.042 USDT0, enough for the 1.00
+round and the 1.00 bounty. The rest of the run is as rehearsed.
+
+| Step | Sender | Gas | OKB |
+| --- | --- | --- | --- |
+| h1, h2, h3 send 0.42, 1.25, 0.17 USDT0 to the deployer | each holder | 44,395 each (estimate) | 0.00000089 each |
