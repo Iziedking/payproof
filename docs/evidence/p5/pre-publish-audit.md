@@ -75,8 +75,49 @@ Read from https://9-2-425.tapekit.org/sw.js, `/.tape/serve.js` and `/.tape/kerne
 | A4 | "proper page footer for a product we are almost live already" |
 | C1 | No holder button on the landing: "landing page is like an Ad showing the product at a glance not the product it self" |
 | D1 | The X account exists and is the owner's; the link stays |
-| D2 | Keep loading Google Fonts |
+| D2 | Keep loading Google Fonts. Reversed by the owner later on 2026-11-27: host the fonts inside the site, for the landing and the app, so the gateway shows it as fully on chain (see "Fonts" below) |
 | D3 | The owner adds the Pages mirror and payproof.kingizie.tech as Privy allowed origins |
+
+## Fonts (2026-11-27, after the reversal of D2)
+
+Task `p6-fonts-build` on host-service (`scripts/p6/fonts-build.sh`, `scripts/p6/fonts-subset.py`)
+cut the four fonts from github.com/google/fonts at commit 5026800714d07231937d92eb4cceabf06e05d74e
+(each source checked against its Git blob id) with fontTools 4.68.0 and brotli 1.2.1 (wheels
+checked against their PyPI SHA-256) to the weights and characters the pages use: 111 Latin
+characters and 563 Chinese ones, taken from `app/src`, `app/index.html` and the landing.
+
+| File | Weights | Bytes |
+| --- | --- | --- |
+| `bricolage-grotesque-700.woff2` | 700, optical size axis kept | 33,972 |
+| `figtree-400-600.woff2` | 400 to 600 | 13,080 |
+| `jetbrains-mono-400-500.woff2` | 400 to 500 | 25,136 |
+| `noto-sans-sc-400-500.woff2` | 400 to 500 | 126,192 |
+| Total | | 198,380 |
+
+They sit in `app/public/fonts/` with `fonts.css`, `fonts.json` and the four OFL licences, and are
+published once under `app/fonts/`; the landing links `app/fonts/fonts.css`. At the P5 measure
+of about 240 gas per byte and 20,000,001 wei, 198,380 bytes cost about 0.001 OKB. Two characters
+are in none of the Latin fonts, ₦ (U+20A6) and ▾ (U+25BE); they fall back to a system font, as
+they did with Google Fonts. The unused strings `soon.title`, `soon.body` and `rules.payoutSoon`
+are removed from both language files.
+
+## Page walk of the candidate (2026-11-27)
+
+The landing and the app built together on host-service (task `p6-site-build`, 334 files,
+8,672,943 bytes), served locally exactly as built, as a guest at 1024 px and at 375 px:
+
+- Every route resolves. `/#/check/payout?split=1` at the root lands on Check my payout in the
+  app; `#/how` goes to the landing's How it works section; an unknown route says "This page does
+  not exist".
+- The bonus check reads circuit 9 from X Layer and gives ¥36,001.00 keeps ¥32,610.90, tax
+  ¥3,390.10, the trap ¥36,000.01 to ¥38,566.65.
+- The four fonts load from `app/fonts/`; no request goes to a font server. No page scrolls
+  sideways at 375 px except Engines.
+- Found, sent to the design session: the Splits card's "Circuits" row overlaps its value at
+  375 px; the Engines table widens the page to 597 px at 375 px; `#/hunt/99` says "X Layer
+  could not be read" with a raw contract error instead of saying the listing does not exist.
+- Not walked yet: the signed-in pages. Privy refuses `localhost` (allowed origins are the mirror
+  and the gateway), so this needs the owner's sign-in.
 
 ## Still to do
 
