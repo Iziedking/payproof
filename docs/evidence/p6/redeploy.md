@@ -107,3 +107,8 @@ Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is
 RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
 treasury, and `owner()` is the deployer. After the refunds the deployer held 2.042 USDT0; after the
 deploy it holds 0.023583 OKB at nonce 553.
+
+Source verification: both contracts were submitted with `forge verify-contract --verifier oklink`
+(the P4 settings, constructor arguments from `cast abi-encode`). On 2026-11-27 both OKLink contract
+pages show "Contract source code verified", contract names SplitVault and Listings, compiler
+v0.8.28+commit.7893614a.
