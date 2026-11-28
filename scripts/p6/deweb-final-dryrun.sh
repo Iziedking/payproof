@@ -15,6 +15,20 @@
 #   4. every file of chain/site reads back byte for byte;
 #   5. a second run with --broadcast sends nothing.
 set -euo pipefail
+# The first run (2026-11-27) lost its SSH session in step 3 and the script died with it while the
+# fork kept publishing. So the work runs detached (setsid, nohup) and writes logs/deweb-final-run.log
+# and its exit code to logs/deweb-final-run.exit; this foreground part only follows the log, and a
+# dropped session no longer stops the rehearsal.
+if [ -z "${DEWEB_DETACHED:-}" ]; then
+  mkdir -p logs
+  rm -f logs/deweb-final-run.exit
+  DEWEB_DETACHED=1 setsid nohup bash "$0" "$@" > logs/deweb-final-run.log 2>&1 < /dev/null &
+  pid=$!
+  tail --pid="$pid" -n +1 -f logs/deweb-final-run.log
+  code=$(cat logs/deweb-final-run.exit 2>/dev/null || echo 1)
+  exit "$code"
+fi
+
 FOUNDRY=ghcr.io/foundry-rs/foundry@sha256:4a16a86f41d30418fbdca47ce2868121bbb0aeaa0a34bde2dd1e2911c4be2464
 NODE=node@sha256:be8204d4bd327363357f532187b752ff62759c31bedf98e9e18fc08c9cbd605c
 LIVE=${XLAYER_RPC:-https://xlayerrpc.okx.com}
@@ -27,7 +41,7 @@ LIVE_SITE=chain/site.live
 NAME=payproof-p6-deweb-anvil
 mkdir -p out logs .home
 cleanup() { docker rm -f "$NAME" payproof-p6-deweb-forge >/dev/null 2>&1 || true; }
-trap cleanup EXIT
+trap 'rc=$?; cleanup; echo $rc > logs/deweb-final-run.exit' EXIT
 cleanup
 rm -rf chain/broadcast chain/cache chain/out
 

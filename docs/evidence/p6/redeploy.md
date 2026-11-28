@@ -111,6 +111,7 @@ Each result was read back from https://xlayerrpc.okx.com before the next command
 | h2 claims 0.25 USDT0 (25 units, 30 shares) | h2 | 0x464e9ea70ef6c644d4ade9e863b3e6f615e32d0ae365ada91501f4bbac95b154 | 77,088,639 | 98,318,694 | 98,301,594 |
 | h3 claims 0.25 USDT0 (25 units, 30 shares) | h3 | 0xdddc7c1d168713f165ae06cfe393c318981700a42d553b12b6be7592ba9d1876 | 77,088,922 | 98,318,694 | 98,301,594 |
 | h2 commits to a disproof of engine B (commitment 0x56d10c41012b0028ceedc254b6515ff5e5af5314c96a2217f40e613111f76e65) | h2 | 0x96e2ecad2d6b8893ee6b2e79b48d7d18dfd70e08b922f831546391acfccf46cf | 77,089,086 | 45,986 | 45,986 |
+| h2 reveals a bonus of 17 fen; SIMULATED engine B disproved, 1.00 USDT0 bounty paid to h2 | h2 | 0x312538ed7717fa68ad2dc0ed368a465946a63ad2b2b68af65ff827be5de8c0c8 | 77,090,967 | 17,358,590 | 17,358,590 |
 
 Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is the kept
 RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
@@ -125,3 +126,5 @@ v0.8.28+commit.7893614a.
 After setup: Listings holds the 1.00 USDT0 bounty; the deployer holds 1.042 USDT0 and 0.023508 OKB. The first setup attempt stopped in forge's own simulation on an RPC timeout (xlayerrpc.okx.com) and sent nothing (nonce stayed 553); the second used https://rpc.xlayer.tech.
 
 The h1 claim used 17,100 gas more than the rehearsal. That is exactly the difference between writing a USDT0 balance slot that is zero (20,000 gas) and one that is not (2,900 gas): on the fork h1 still held 0.42 USDT0 when it claimed, but live it had sent all of it back to the deployer first (step 0), so the payout wrote to an empty slot. h2 and h3 also sent their whole balance back, so the same 17,100 was expected on their claims, 98,318,694 each; h2 and h3 both came in at exactly that.
+
+After the disproof: Listings holds 0 USDT0; the vault holds 0.06 USDT0 (the part of round 1 the rule does not pay out, carried to the next round); the deployer holds 0.142 USDT0 (1.042 less the 1.00 deposit plus the 0.10 operator fee); h1 0.34, h2 1.25 (claim 0.25 plus the 1.00 bounty), h3 0.25. Every live gas figure equals the rehearsal except the three claims, which each used 17,100 more for the reason above.

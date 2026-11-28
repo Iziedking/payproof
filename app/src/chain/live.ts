@@ -13,8 +13,8 @@ import {
 import { CN_ANSWER, RPCS, type CircuitRef } from './circuits'
 import { xLayer } from './xlayer'
 
-export const VAULT: Address = '0x19cc6ED93704f8ab4D4FdDB6A98D3D5ceff786AA'
-export const LISTINGS: Address = '0x62B12CC1CE0D2495575087A1BAdE578fbC33a8C0'
+export const VAULT: Address = '0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5'
+export const LISTINGS: Address = '0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f'
 export const REGISTRY: Address = '0xBc7187E1C31841396962f8498dEaa513df28cC50'
 export const SHARE_TOKEN: Address = '0x7845A53c8E5E5352576FbBB821351260B56cFC2c'
 export const USDT0: Address = '0x779Ded0c9e1022225f8E0630b35a9b54bE713736'
