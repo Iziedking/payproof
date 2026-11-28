@@ -110,6 +110,7 @@ Each result was read back from https://xlayerrpc.okx.com before the next command
 | h1 claims 0.34 USDT0 (34 units, 40 shares) | h1 | 0x92b9fd6b050497b431e06dc2472ed76928c65e624591cd829d54a07340bf5541 | 77,088,510 | 98,330,180 | 98,313,080 |
 | h2 claims 0.25 USDT0 (25 units, 30 shares) | h2 | 0x464e9ea70ef6c644d4ade9e863b3e6f615e32d0ae365ada91501f4bbac95b154 | 77,088,639 | 98,318,694 | 98,301,594 |
 | h3 claims 0.25 USDT0 (25 units, 30 shares) | h3 | 0xdddc7c1d168713f165ae06cfe393c318981700a42d553b12b6be7592ba9d1876 | 77,088,922 | 98,318,694 | 98,301,594 |
+| h2 commits to a disproof of engine B (commitment 0x56d10c41012b0028ceedc254b6515ff5e5af5314c96a2217f40e613111f76e65) | h2 | 0x96e2ecad2d6b8893ee6b2e79b48d7d18dfd70e08b922f831546391acfccf46cf | 77,089,086 | 45,986 | 45,986 |
 
 Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is the kept
 RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
