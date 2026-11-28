@@ -107,6 +107,9 @@ Each result was read back from https://xlayerrpc.okx.com before the next command
 | List SIMULATED engine B (circuit 16), listing 1, bounty 1.00 USDT0 | deployer | 0x0828cc4c3ea805aea71453ea49533e6140f28b8b88a962d2df90f921c040ad29 | 77,047,486 | 511,329 | 511,329 |
 | Approve the vault for the 1.00 USDT0 deposit | deployer | 0x81141fbaa62bb4b3262f3309561aa44cd115d92d78d12fba3a1ac62d5ef2ce34 | 77,048,786 | 53,365 | 53,365 |
 | Open round 1 with 1.00 USDT0 (pot 100, fee 10 paid to the operator, snapshot block 77,048,853, claim deadline 2026-12-04 22:18:10 UTC) | deployer | 0xe1f8a69b8e0de8f967d1a330e7f81efa4d5d79dce0b01b3ad6c824dd742aa81e | 77,048,854 | 4,126,922 | 4,126,922 |
+| h1 claims 0.34 USDT0 (34 units, 40 shares) | h1 | 0x92b9fd6b050497b431e06dc2472ed76928c65e624591cd829d54a07340bf5541 | 77,088,510 | 98,330,180 | 98,313,080 |
+| h2 claims 0.25 USDT0 (25 units, 30 shares) | h2 | 0x464e9ea70ef6c644d4ade9e863b3e6f615e32d0ae365ada91501f4bbac95b154 | 77,088,639 | 98,318,694 | 98,301,594 |
+| h3 claims 0.25 USDT0 (25 units, 30 shares) | h3 | 0xdddc7c1d168713f165ae06cfe393c318981700a42d553b12b6be7592ba9d1876 | 77,088,922 | 98,318,694 | 98,301,594 |
 
 Read back after the deploy: SplitVault has 10,790 bytes of code, `registry()` is the kept
 RuleRegistry and `TREASURY()` the treasury; Listings has 8,940 bytes, the same registry and
@@ -119,3 +122,5 @@ pages show "Contract source code verified", contract names SplitVault and Listin
 v0.8.28+commit.7893614a.
 
 After setup: Listings holds the 1.00 USDT0 bounty; the deployer holds 1.042 USDT0 and 0.023508 OKB. The first setup attempt stopped in forge's own simulation on an RPC timeout (xlayerrpc.okx.com) and sent nothing (nonce stayed 553); the second used https://rpc.xlayer.tech.
+
+The h1 claim used 17,100 gas more than the rehearsal. That is exactly the difference between writing a USDT0 balance slot that is zero (20,000 gas) and one that is not (2,900 gas): on the fork h1 still held 0.42 USDT0 when it claimed, but live it had sent all of it back to the deployer first (step 0), so the payout wrote to an empty slot. h2 and h3 also sent their whole balance back, so the same 17,100 was expected on their claims, 98,318,694 each; h2 and h3 both came in at exactly that.
