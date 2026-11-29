@@ -59,6 +59,21 @@ any file over 96 KB. With that change all 334 files, the film included, matched.
 Evidence: `deweb-live/live-part1-receipts.json`, `deweb-live/live-part2-receipts.json`,
 `deweb-live/live-landed.json`.
 
+## The mirror (2026-11-29)
+
+The push of commits 34a3a1c and 42f8658 ran the "Publish site" workflow, run 46276303252, and it
+passed:
+
+- "Check chain/site against X Layer": the committed `chain/site` matched the live container. This
+  run read the film in ranges, as above.
+- The deploy to <https://iziedking.github.io/payproof/> succeeded.
+- "Check the mirror serves the files on X Layer" passed: every file the mirror serves matches the
+  chain.
+
+A spot check by hand gave the same SHA-256 on the mirror and in `chain/site` for `index.html`
+(`464a933c…`) and `app/index.html` (`1d05fa9f…`). The film is served whole: 2,964,615 bytes,
+HTTP 200.
+
 ## Gateway walk, guest (2026-11-29, Chrome, desktop width)
 
 - `/`: the landing loads from the chain. The hero, the "Check my pay" sample and the links show.

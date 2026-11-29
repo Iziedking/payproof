@@ -23,14 +23,30 @@ Built for the X Layer TapeOut hackathon. The contracts are **not audited**
 | --- | --- |
 | Circuits (our TapeOut processor) | `0x1900801e311184063b9d9C119C9D98AA4950E12c` |
 | RuleRegistry | `0xBc7187E1C31841396962f8498dEaa513df28cC50` |
-| SplitVault | `0x19cc6ED93704f8ab4D4FdDB6A98D3D5ceff786AA` |
-| Listings | `0x62B12CC1CE0D2495575087A1BAdE578fbC33a8C0` |
+| SplitVault | `0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5` |
+| Listings | `0x213112cC44C8B0B036C7F2Cab9e1f858d5d3199f` |
 | ShareToken, test shares (PPS) | `0x7845A53c8E5E5352576FbBB821351260B56cFC2c` |
 | Deployer | `0x5c807eA36fC11a72192d83ecff2b3D4746767612` |
 
-The source of RuleRegistry, SplitVault, Listings and ShareToken is verified on the OKLink X Layer
-explorer. The commands and results are in
-[docs/evidence/p4/mainnet-round.md](docs/evidence/p4/mainnet-round.md#source-verification-on-oklink).
+The source of all four contracts is verified on the OKLink X Layer explorer. The commands and
+results are in
+[docs/evidence/p4/mainnet-round.md](docs/evidence/p4/mainnet-round.md#source-verification-on-oklink)
+(RuleRegistry, ShareToken) and [docs/evidence/p6/redeploy.md](docs/evidence/p6/redeploy.md)
+(SplitVault, Listings).
+
+**Superseded.** The first SplitVault (`0x19cc6ED93704f8ab4D4FdDB6A98D3D5ceff786AA`) and Listings
+(`0x62B12CC1CE0D2495575087A1BAdE578fbC33a8C0`), deployed in P4, stay on chain as history and are
+no longer used. An outside read of the P4 contracts found three issues:
+
+1. A withdraw request on a listing never lapsed, so a lister could hold one ready and pull the
+   bounty the moment a disproof showed up. A request now lapses 3 days after its 7-day delay.
+2. Anyone could open a split round with a tiny deposit and time the snapshot. Now only the
+   split's operator opens rounds.
+3. `reveal` did not check the validity circuit's netlist hash. Now it does.
+
+The fixes, their tests and the regression tests that fail on the P4 code are in
+[docs/evidence/p6/redeploy.md](docs/evidence/p6/redeploy.md). RuleRegistry, its three rules and
+its 17 proof attestations, and the ShareToken were kept.
 
 | Circuit | What it is |
 | --- | --- |
@@ -45,7 +61,21 @@ explorer. The commands and results are in
 
 ### What happened on mainnet
 
-The real round (details in `docs/evidence/p4/mainnet-round.md`):
+The round on the current contracts (P6, details in `docs/evidence/p6/redeploy.md`):
+
+- The three test wallets sent their USDT0 back to the deployer. Split 1 was created on the new
+  vault and round 1 opened with a 1.00 USDT0 pot; the fee circuit took 0.10 for the operator.
+- h1, h2 and h3 claimed 0.34, 0.25 and 0.25 USDT0 for 40, 30 and 30 shares, each paid only after
+  circuit 8 accepted the amount on chain. The 0.06 the rule does not pay out carries to the next
+  round.
+- SIMULATED engine B was listed again with a 1.00 USDT0 bounty. h2 committed, then revealed a
+  bonus of ¥0.17 (rule: tax ¥0.00, engine B: ¥0.01); Listings ran both circuits on chain and paid
+  h2 the bounty.
+- Every gas figure matched the fork rehearsal except the three claims, which each used 17,100
+  more: the holders had emptied their USDT0 balances first, and writing to an empty balance slot
+  costs that much more.
+
+The first round, on the P4 contracts (details in `docs/evidence/p4/mainnet-round.md`):
 
 - Split 1 opened round 1 with a 1.00 USDT0 pot. The fee circuit took 0.10 for the operator.
 - Three test wallets claimed 0.42, 0.25 and 0.17 USDT0 for 50, 30 and 20 shares. The vault paid
@@ -123,6 +153,41 @@ All sent by our wallets, read back from the chain after they landed. Links open 
 | P4 | Attest split-v1, circuit 17, fee-is-fixed: holds | 76,844,080 | 32,526 | [`0x276b4873…06bb257a`](https://www.oklink.com/xlayer/tx/0x276b48734c794544258282d4da93428183e62c3ace09e706a7b7302906bb257a) |
 | P4 | Attest cn-bonus-2023-30, circuit 15, equal-to-rule (cn_vendor_a2, SIMULATED): holds | 76,844,082 | 32,124 | [`0x47c4d776…cb733a18`](https://www.oklink.com/xlayer/tx/0x47c4d7764c41c8846c0e301bc7b8c5562fd0a94b11a0a65795c49842cb733a18) |
 | P4 | Attest cn-bonus-2023-30, circuit 16, equal-to-rule (cn_vendor_b, SIMULATED): fails | 76,844,085 | 32,136 | [`0xfb610614…a3de6452`](https://www.oklink.com/xlayer/tx/0xfb610614b0ab0ae6035447163bdc9c404a770e82e9b5fca997155469a3de6452) |
+| P6 | h1 sends its 0.42 USDT0 back (sent by h1) | 77,006,112 | 39,012 | [`0x972b028e…9032022b`](https://www.oklink.com/xlayer/tx/0x972b028e6927b8c83b75dcc1c94625fd034d525965ad0ae4dd4f9d549032022b) |
+| P6 | h2 sends its 1.25 USDT0 back (sent by h2) | 77,006,422 | 39,012 | [`0xba6b8baa…77b6a8f2`](https://www.oklink.com/xlayer/tx/0xba6b8baac567e4c06091cd10e8f392cd767dcf65ef337e800234592a77b6a8f2) |
+| P6 | h3 sends its 0.17 USDT0 back (sent by h3) | 77,006,605 | 39,012 | [`0x98dcc0e4…3ccfc949`](https://www.oklink.com/xlayer/tx/0x98dcc0e4fc4b4af43ef7ee6efd13050998517a20c7480fb679d097163ccfc949) |
+| P6 | Fund h1 with 0.0022 OKB (sent by deployer) | 77,006,936 | 21,000 | [`0x6272bcc2…485e928c`](https://www.oklink.com/xlayer/tx/0x6272bcc228f80649c0b00064580d9d53111fed7d6177c982c1c9203f485e928c) |
+| P6 | Fund h2 with 0.0026 OKB (sent by deployer) | 77,007,211 | 21,000 | [`0x7bac613c…4c09d99a`](https://www.oklink.com/xlayer/tx/0x7bac613ce3fbf9f0a2ddccd8d9290f40b0da9e6a2fafec94565584fc4c09d99a) |
+| P6 | Fund h3 with 0.0022 OKB (sent by deployer) | 77,007,270 | 21,000 | [`0x528e5a57…b06337a5`](https://www.oklink.com/xlayer/tx/0x528e5a57e27a8ceaddad83f660dd95cec6320f35eddcb7fe785a5290b06337a5) |
+| P6 | Deploy SplitVault (sent by deployer) | 77,018,148 | 2,411,261 | [`0x3801c0cc…db02a082`](https://www.oklink.com/xlayer/tx/0x3801c0cc28317f8690cffc223e1d56336897a1792b670522b154a70fdb02a082) |
+| P6 | Deploy Listings (sent by deployer) | 77,018,150 | 2,037,724 | [`0xa7285ef5…cb62eb8e`](https://www.oklink.com/xlayer/tx/0xa7285ef53cfb4bf9eda7ea1e9b531d40316e6ebb61ea2cfb2d81b256cb62eb8e) |
+| P6 | Create split 1 (sent by deployer) | 77,047,461 | 3,177,592 | [`0x5d9238f1…5a43d72d`](https://www.oklink.com/xlayer/tx/0x5d9238f1410db0e9914f36ec4eb4b9be345579f6a016f23698762a145a43d72d) |
+| P6 | Approve the bounty (sent by deployer) | 77,047,480 | 53,365 | [`0xcf8b903e…4ca12f33`](https://www.oklink.com/xlayer/tx/0xcf8b903ec96921ccb25699b603831353ee8cf31743e8654ee9adf4ca4ca12f33) |
+| P6 | List SIMULATED engine B (circuit 16), 1.00 USDT0 bounty (sent by deployer) | 77,047,486 | 511,329 | [`0x0828cc4c…c040ad29`](https://www.oklink.com/xlayer/tx/0x0828cc4c3ea805aea71453ea49533e6140f28b8b88a962d2df90f921c040ad29) |
+| P6 | Approve the deposit (sent by deployer) | 77,048,786 | 53,365 | [`0x81141fba…5ef2ce34`](https://www.oklink.com/xlayer/tx/0x81141fbaa62bb4b3262f3309561aa44cd115d92d78d12fba3a1ac62d5ef2ce34) |
+| P6 | Open round 1 with 1.00 USDT0 (sent by deployer) | 77,048,854 | 4,126,922 | [`0xe1f8a69b…742aa81e`](https://www.oklink.com/xlayer/tx/0xe1f8a69b8e0de8f967d1a330e7f81efa4d5d79dce0b01b3ad6c824dd742aa81e) |
+| P6 | h1 claims 0.34 USDT0 (sent by h1) | 77,088,510 | 98,330,180 | [`0x92b9fd6b…40bf5541`](https://www.oklink.com/xlayer/tx/0x92b9fd6b050497b431e06dc2472ed76928c65e624591cd829d54a07340bf5541) |
+| P6 | h2 claims 0.25 USDT0 (sent by h2) | 77,088,639 | 98,318,694 | [`0x464e9ea7…ac95b154`](https://www.oklink.com/xlayer/tx/0x464e9ea70ef6c644d4ade9e863b3e6f615e32d0ae365ada91501f4bbac95b154) |
+| P6 | h3 claims 0.25 USDT0 (sent by h3) | 77,088,922 | 98,318,694 | [`0xdddc7c1d…ba9d1876`](https://www.oklink.com/xlayer/tx/0xdddc7c1d168713f165ae06cfe393c318981700a42d553b12b6be7592ba9d1876) |
+| P6 | h2 commits a disproof of engine B (sent by h2) | 77,089,086 | 45,986 | [`0x96e2ecad…fccf46cf`](https://www.oklink.com/xlayer/tx/0x96e2ecad2d6b8893ee6b2e79b48d7d18dfd70e08b922f831546391acfccf46cf) |
+| P6 | h2 reveals a bonus of 17 fen; engine B disproved, 1.00 USDT0 paid (sent by h2) | 77,090,967 | 17,358,590 | [`0x312538ed…5de8c0c8`](https://www.oklink.com/xlayer/tx/0x312538ed7717fa68ad2dc0ed368a465946a63ad2b2b68af65ff827be5de8c0c8) |
+| P6 | Publish the site to DeWEB, part 1: 441 transactions, nonces 558 to 998 (sent by deployer) | 77,117,470 to 77,118,745 | 1,168,741,804 in all | first [`0xe2c7a17f…dd266c70`](https://www.oklink.com/xlayer/tx/0xe2c7a17fa9ac66e835859aed8759f2184db5008f33d927f9c38cec35dd266c70), last [`0xb34b5059…425c3409`](https://www.oklink.com/xlayer/tx/0xb34b5059e0bb1f81f0b713ff536a1eba03b97f417e490973b1c0ec19425c3409) |
+| P6 | Publish the site to DeWEB, part 2: 185 transactions, nonces 999 to 1,183, root `index.html` last (sent by deployer) | 77,160,656 to 77,161,162 | 865,746,168 in all | first [`0xf7a643a4…daa43b29`](https://www.oklink.com/xlayer/tx/0xf7a643a43244354d9d007fe36445adf315fa578355aee2fac599d9ecdaa43b29), last [`0x4ff5b928…3cf847f1`](https://www.oklink.com/xlayer/tx/0x4ff5b92857163dce31cecc68fb46c4ee53bf091f5a077beabdeece8c3cf847f1) |
+
+## Hosting
+
+The site, a landing page at the root and the app under `app/`, is stored on X Layer itself.
+
+- **DeWEB:** the name `9.2.425.tape`, opened at <https://9-2-425.tapekit.org/>. The gateway reads
+  every file from the DeWEB container of circuit 9
+  (`0x2b6CEdC361719B551d1410F9fa25d90719770Adf`) on X Layer and checks its SHA-256 before it
+  serves it. The 334 files (8,673,834 bytes) were published in 626 transactions (rows above), and
+  all of them were read back from the chain byte for byte after the publish
+  ([docs/evidence/p6/deweb-live.md](docs/evidence/p6/deweb-live.md)).
+- **Mirror:** <https://iziedking.github.io/payproof/> serves the same files from GitHub Pages.
+  Before each deploy the workflow (`.github/workflows/pages.yml`) checks every committed file in
+  `chain/site` against the copy on X Layer. After the deploy it checks that the mirror serves those
+  same bytes.
 
 ## Where the evidence is
 
@@ -133,6 +198,7 @@ All sent by our wallets, read back from the chain after they landed. Links open 
 | P2: rule circuits on X Layer | `docs/evidence/p2.md` |
 | P3: proofs, traps and simulated engines | `docs/evidence/p3.md`, `docs/evidence/p3/` |
 | P4: contracts, the real round, attestations | `docs/evidence/p4/`, `docs/threat-model.md` |
+| P6: contract fixes, redeploy, the new round, the site on DeWEB | `docs/evidence/p6/` |
 
 Every proof run names its tools, their versions, the block the circuit was read at and the time
 each query took. Each result was checked against a deliberately broken copy of the fact (a
