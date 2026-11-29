@@ -74,6 +74,18 @@ A spot check by hand gave the same SHA-256 on the mirror and in `chain/site` for
 (`464a933c…`) and `app/index.html` (`1d05fa9f…`). The film is served whole: 2,964,615 bytes,
 HTTP 200.
 
+## The custom domain (2026-11-29)
+
+<https://payproof.kingizie.tech/> is a CNAME to `iziedking.github.io` and is set as the custom
+domain of the mirror. It does not point at the DeWEB gateway: the gateway (`sw.js`) works out the
+on-chain name from a hostname of the form `9-2-425.<gateway domain>`, so another hostname cannot
+reach `9.2.425.tape` there.
+
+Checked by hand after the certificate was issued. Over HTTPS, `index.html` (`464a933c…`) and
+`app/index.html` (`1d05fa9f…`) give the same SHA-256 as `chain/site`. The film is served whole:
+2,964,615 bytes, HTTP 200. In Chrome the landing and the app load with no console errors. The old
+address `https://iziedking.github.io/payproof/` answers with a 301 to the domain.
+
 ## Gateway walk, guest (2026-11-29, Chrome, desktop width)
 
 - `/`: the landing loads from the chain. The hero, the "Check my pay" sample and the links show.

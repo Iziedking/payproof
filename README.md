@@ -184,7 +184,8 @@ The site, a landing page at the root and the app under `app/`, is stored on X La
   serves it. The 334 files (8,673,834 bytes) were published in 626 transactions (rows above), and
   all of them were read back from the chain byte for byte after the publish
   ([docs/evidence/p6/deweb-live.md](docs/evidence/p6/deweb-live.md)).
-- **Mirror:** <https://iziedking.github.io/payproof/> serves the same files from GitHub Pages.
+- **Mirror:** <https://payproof.kingizie.tech/> (GitHub Pages; the old address
+  <https://iziedking.github.io/payproof/> redirects to it) serves the same files.
   Before each deploy the workflow (`.github/workflows/pages.yml`) checks every committed file in
   `chain/site` against the copy on X Layer. After the deploy it checks that the mirror serves those
   same bytes.
