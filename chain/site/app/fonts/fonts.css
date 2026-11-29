@@ -1,0 +1,34 @@
+/* Payproof's own font files, served with the site so it needs no font server (owner,
+   2026-11-27). Built by scripts/p6/fonts-build.sh from github.com/google/fonts at commit
+   5026800714d07231937d92eb4cceabf06e05d74e, cut to the weights and characters the landing and
+   the app use (fonts.json lists both). All four are under the SIL Open Font License 1.1; the
+   licences are the OFL-*.txt files next to this one. The app links this file as fonts/fonts.css
+   and the landing as app/fonts/fonts.css, so one copy serves both. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("bricolage-grotesque-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("figtree-400-600.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("jetbrains-mono-400-500.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Sans SC";
+  src: url("noto-sans-sc-400-500.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
