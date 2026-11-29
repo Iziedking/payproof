@@ -97,7 +97,46 @@ address `https://iziedking.github.io/payproof/` answers with a 301 to the domain
 - `/app/#/splits`: Split 1 (split-v1) with round 1 open, snapshot block 77,045,853, paid out 0.04.
 - The landing film points to `media/payproof-film.mp4` on the gateway.
 
-Not done yet:
+## Signed-in and phone walks (2026-11-29)
 
-- The phone-width walk. The Chrome window could not be resized in this session.
-- The signed-in walk through Privy. It needs the owner's own sign-in.
+- Gateway: the owner signed in with Privy at `https://9-2-425.tapekit.org/app/` and reports that it
+  works.
+- Domain: the owner signed in at `https://payproof.kingizie.tech/app/`. The profile page loads.
+- Phone width: the owner reports that the walk is done.
+
+## Full walk on the domain, signed in (2026-11-29, the owner's Chrome, desktop width)
+
+These worked:
+
+- Landing: the film plays (34 s, 1920x1080, muted loop) and the top-bar links jump to their
+  sections. The sample's split figures (snapshot block 77,048,853, 0.34 USDT0 for 40 of 100
+  shares, fee 0.10) and its disproof block (77,090,967) match the chain.
+- Rules, and the China rule page.
+- Proofs: 12 hold, 2 fail, 1 not decided.
+- Engines: listing 1 on Listings `0x2131…199f`. On its hunt page a bonus of ¥0.17 gives rule tax
+  ¥0.00 and engine tax ¥0.01.
+- Splits: vault `0x17C6…3aB5`, round 1 open until 2026-12-04, 0.84 paid out.
+- Check my payout for h1: 40 of 100 shares, the rule gives 0.34, 0.34 received.
+- Check my pay, Nigeria: ₦6,000,000 a year gives ₦870,000 tax, that is ₦330,000 on the 15% band
+  plus ₦540,000 on the 18% band.
+- Saving a check, then the saved list on the profile.
+- The 中文 switch.
+- No console errors.
+
+Wording points found, none of them wrong figures. They need a new site build and another DeWEB
+publish, so they are left as they are:
+
+- The landing sample says "official text not yet checked" for the China rule. The rule page says
+  the text was read from gov.cn on 21 Nov 2026.
+- The landing FAQ says "the two listed engines are simulated". Only engine B is listed on
+  Listings; engine A is a simulated circuit that was never listed.
+- The Proofs page counts `more-pay-more-tax` (Nigeria, proved by Bitwuzla only) among the 12 that
+  hold, and the Nigeria rule card says 3 of 5 proved. On chain it is attested as undecided, by the
+  rule in `docs/evidence/p4/mainnet-round.md` that a fact proved by one tool is attested as
+  undecided. Its row on the Proofs page does say "proved by one tool".
+- The Nigeria rule card on Check my pay says "monthly pay", but the form asks for gross pay for
+  the year.
+- A saved check cannot be removed from the profile.
+- The plain `http://payproof.kingizie.tech/` root returned a cached 404 from GitHub's CDN
+  (`X-Cache: HIT`, age about 23 minutes) after HTTPS was enforced. Other `http://` paths redirect
+  to `https://`. Re-running the Publish site workflow should clear it.
