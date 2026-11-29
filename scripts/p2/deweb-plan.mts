@@ -128,12 +128,30 @@ async function command(url: string, site: string, idS: string, monthsS: string) 
     `--gas-limit 100000000000`);
 }
 
+// Files larger than this are read in pieces with readRange, as the gateway does
+// (.tape/kernel/config.js LIMITS.rangeBytes). The public X Layer RPCs revert a single read() of the
+// 2.96 MB film (eth_call gas cap), while the same bytes read fine in 96 KB ranges.
+const RANGE = 96 * 1024;
+const decodeBytes = (h: string) => {
+  const off = Number(BigInt('0x' + h.slice(0, 64))) * 2, len = Number(BigInt('0x' + h.slice(off, off + 64)));
+  return Buffer.from(h.slice(off + 64, off + 64 + len * 2), 'hex');
+};
+// Reads `size` bytes of one file; every piece is read at the same block tag.
+async function readBytes(rpc: ReturnType<typeof rpcAt>, container: string, p: string, size: number, tag: string): Promise<Buffer> {
+  if (size <= RANGE) return decodeBytes((await rpc('eth_call', [{ to: SITES, data: callAddrStr('read(address,string)', container, p) }, tag])).slice(2));
+  const parts: Buffer[] = [];
+  for (let o = 0; o < size; o += RANGE) {
+    const data = '0x' + sel('readRange(address,string,uint256,uint256)') + addrW(container) + word(128n) + word(BigInt(o)) + word(BigInt(Math.min(RANGE, size - o))) + strTail(p);
+    parts.push(decodeBytes((await rpc('eth_call', [{ to: SITES, data }, tag])).slice(2)));
+  }
+  return Buffer.concat(parts);
+}
 // Reads one file of a container back from SiteRegistry; null when it is not there.
-async function readOnChain(rpc: ReturnType<typeof rpcAt>, container: string, p: string): Promise<Buffer | null> {
+async function readOnChain(rpc: ReturnType<typeof rpcAt>, container: string, p: string, tag = 'latest'): Promise<Buffer | null> {
   try {
-    const h = (await rpc('eth_call', [{ to: SITES, data: callAddrStr('read(address,string)', container, p) }, 'latest'])).slice(2);
-    const off = Number(BigInt('0x' + h.slice(0, 64))) * 2, len = Number(BigInt('0x' + h.slice(off, off + 64)));
-    return Buffer.from(h.slice(off + 64, off + 64 + len * 2), 'hex');
+    const info = (await rpc('eth_call', [{ to: SITES, data: callAddrStr('fileInfo(address,string)', container, p) }, tag])).slice(2);
+    if (BigInt('0x' + info.slice(256, 320)) === 0n) return null;
+    return await readBytes(rpc, container, p, Number(BigInt('0x' + info.slice(0, 64))), tag);
   } catch { return null; }
 }
 const containerOf = async (rpc: ReturnType<typeof rpcAt>, id: bigint) =>
@@ -188,9 +206,7 @@ async function landed(url: string, site: string, idS: string, out: string) {
       declaredSha = '0x' + info.slice(128, 192) === m.sha256[i];
       const tOff = Number(w(1)) * 2, tLen = Number(BigInt('0x' + info.slice(tOff, tOff + 64)));
       contentTypeOk = Buffer.from(info.slice(tOff + 64, tOff + 64 + tLen * 2), 'hex').toString('utf8') === m.types[i];
-      const h = (await rpc('eth_call', [{ to: SITES, data: callAddrStr('read(address,string)', container, p) }, 'latest'])).slice(2);
-      const off = Number(BigInt('0x' + h.slice(0, 64))) * 2, len = Number(BigInt('0x' + h.slice(off, off + 64)));
-      const back = Buffer.from(h.slice(off + 64, off + 64 + len * 2), 'hex');
+      const back = await readBytes(rpc, container, p, Number(w(0)), 'latest');
       sameBytes = Buffer.compare(back, Buffer.from(want)) === 0 && sha(back) === m.sha256[i];
     } catch (e) { /* missing file: reported below */ }
     checks.push({ path: p, bytes: want.length, chunkCount, sameBytes, declaredSha, contentTypeOk });
