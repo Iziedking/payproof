@@ -1,43 +1,42 @@
-# P6: rehearsal of the final DeWEB publish (2026-11-27, SIMULATION)
+# P6: rehearsal of the final DeWEB publish (2026-11-28, SIMULATION)
 
 Task `p6-deweb-final-dryrun` on node-services, `scripts/p6/deweb-final-dryrun.sh`, anvil 1.8.6 fork of
-X Layer at block 77,006,260. The deployer was impersonated on the fork only and its balance raised
-there only. Nothing was sent to the live chain.
+X Layer at block 77,091,229 (after the live redeploy, round 1, the three claims and the disproof).
+The deployer was impersonated on the fork only and its balance raised there only. Nothing was sent
+to the live chain.
 
-What was published on the fork: the candidate site from `scripts/p6/site-build.sh`, the landing at
-the root and the app under `app/`, with the self-hosted fonts. It still uses the P4 contract
-addresses; the final build after the redeploy changes only the app's JavaScript chunk that holds them,
-so its size and cost should be close to this. It will be rehearsed again before the live publish.
+What was published on the fork: the final site from `scripts/p6/site-build.sh` (task `p6-site-build`
+on host-service, 2026-11-28), the landing at the root and the app under `app/`, with the self-hosted
+fonts, the new SplitVault and Listings addresses in the app and the new round on the landing. This is
+the same build as `chain/site` (manifest SHA-256 `afc6ae5e1e1f3b08776465034e5185af3de28d8a6e72514a1905187709ae1ed5`,
+root `index.html` `464a933cd3831fbad0b9dfcbda39f813eebf22166c0aba10e582349bb4f62bb9`).
 
-The P5 script (`scripts/p5/deweb-update-dryrun.sh`) prepares `chain/site` from `app/dist`, which is
-the app alone. A first attempt with it was stopped on 2026-11-27 and is not used here.
+The P5 script (`scripts/p5/deweb-update-dryrun.sh`) prepares `chain/site` from `app/dist`, the app
+alone, so it is not used here. On 2026-11-27 a first rehearsal of an earlier candidate lost its SSH
+session during the publish step and its read-back did not run; the script now runs detached on the
+host, and this run lost its SSH session too but finished and passed every check.
 
 ## Results
 
 | Check | Result |
 | --- | --- |
 | The committed copy of the live site (`chain/site.live`) reads back from the fork byte for byte | passed |
-| New site | 334 files, 331 new or changed, 8,671,155 bytes, 626 chunks of 24,000 bytes |
-| Cost estimate printed with the owner's command | 0.039945 OKB at 20,000,001 wei |
-| Simulation without `--broadcast` | nonce unchanged (548); forge estimated 2,864,447,835 gas and asked for 0.057289 OKB up front |
-| Publish with `--broadcast` | 626 transactions, nonces 548 to 1,173, all status 1, blocks 77,006,261 to 77,006,886 |
-| Gas used | 2,034,294,797 in all; the largest single transaction 5,537,164 |
-| OKB spent at 20,000,001 wei | 0.040686 |
-| Every file reads back byte for byte after the publish | NOT RUN (see below) |
-| A second run sends nothing | NOT RUN (see below) |
-
-The SSH session to node-services dropped during the publish step (exit 255). The fork kept running and
-the publish finished at 11:29 UTC, but the fork was gone by the time the remaining checks could start,
-so the read-back and the second-run check did not run. The count, status and gas above come from the
-receipts forge saved (`chain/broadcast/DeWebPublish.s.sol/196/run-latest.json` on the host), totalled
-in `deweb-final/deweb-final-gas.json`. Both missing checks run in the rehearsal of the final build.
+| New site | 334 files, 331 new or changed, 8,672,046 bytes, 626 chunks of 24,000 bytes |
+| Cost estimate printed with the owner's command | 0.039949 OKB at 20,000,001 wei |
+| Simulation without `--broadcast` | nonce unchanged (558); forge estimated 2,864,838,056 gas and asks for 0.057297 OKB up front |
+| Publish with `--broadcast` | 626 transactions (626 expected), nonces 558 to 1,183, blocks 77,091,229 to 77,091,855, 2,336 s |
+| Gas used | 2,034,487,972 in all; the largest single transaction 5,537,164 |
+| OKB spent at 20,000,001 wei | 0.040690 |
+| Every file reads back byte for byte after the publish | passed, 334 of 334; the name `9.2.425.tape` and the container are live |
+| A second run with `--broadcast` sends nothing | passed, nonce stays 1,184 |
 
 ## What this means for the live publish
 
-- Forge asks for 0.057289 OKB in the wallet before it sends, and spent 0.040686 on the fork.
-- After the redeploy the deployer holds about 0.0234 OKB, so it needs about 0.034 OKB more before the
-  publish. At 84.11 USDT per OKB (OKX OKB-USDT ticker, 10:26 UTC 2026-11-27) the publish costs about
-  3.42 USDT.
+- The deployer holds 0.023424 OKB. Forge asks for 0.057297 OKB before it sends, so the deployer
+  needs 0.033873 OKB more; 0.035 OKB leaves a small margin.
+- The publish spends about 0.040690 OKB, about 3.42 USDT at 84.11 USDT per OKB (OKX OKB-USDT
+  ticker, 10:26 UTC 2026-11-27). The deployer keeps about 0.0177 OKB after it.
 
-Evidence: `deweb-final/run.log` (the run up to the drop), `deweb-final/deweb-final-simulate.log`,
-`deweb-final/deweb-final-gas.json`.
+Evidence: `deweb-final/deweb-final-run.log`, `deweb-final/deweb-final-simulate.log`,
+`deweb-final/deweb-final-gas.json`, `deweb-final/deweb-final-summary.json`,
+`deweb-final/deweb-final-landed.json`.
