@@ -73,9 +73,22 @@ Guest, desktop, 30 Nov 2026:
   tools.
 - The Nigeria card is titled "Nigeria · yearly pay".
 
+## The mirror (https://payproof.kingizie.tech)
+
+The owner pushed after the read-back. The Publish site run 46386777439 for
+commit 9464c7d passed its build, deploy and check jobs. The check job compares
+`chain/site` with the chain.
+
+Walk on 30 Nov 2026:
+
+- index.html (sha256 starts 411c613c), app/index.html (32c9d1c4) and the main
+  script index-DESCt8rj.js match `chain/site`.
+- The landing, Rules, Proofs and the Nigeria card read the same as on the
+  gateway.
+- Signed in, the profile page shows a Remove button on the saved Nigeria check
+  from 29 Nov. It was not clicked, so that saved check is kept.
+
 ## Not checked yet
 
-- The Remove button on saved checks needs a signed-in account. It was not walked
-  on the gateway.
-- payproof.kingizie.tech serves the GitHub Pages mirror. It shows the new build
-  only after the owner pushes and the Publish site workflow runs.
+- Pressing Remove. The button is there and wired to `remove()` in
+  `app/src/saved.ts`, but no saved check was deleted to try it.
