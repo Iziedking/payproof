@@ -367,7 +367,9 @@ main { flex: 1; }
 .prof-head h1 { font: 700 36px/1.1 var(--font-display); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 .prof-head .lede { margin-top: 4px; }
 .saved-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.saved-list a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 15px; }
+.saved-list li { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.saved-list a { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; text-decoration: none; font-size: 15px; }
+.saved-list .saved-remove { height: 32px; padding: 0 14px; font-size: 13px; }
 .saved-list a:hover { color: var(--coral-text); }
 .addr { overflow-wrap: anywhere; }
 

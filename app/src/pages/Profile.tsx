@@ -1,12 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n/i18n'
 import { href } from '../router'
 import type { Session } from '../auth/session'
-import { listSaved } from '../saved'
+import { listSaved, remove } from '../saved'
 
 export function Profile({ session, showSaved }: { session: Session; showSaved: boolean }) {
   const { t, lang } = useI18n()
-  const saved = listSaved()
+  const [saved, setSaved] = useState(listSaved)
+  const drop = (query: string) => { remove(query); setSaved(listSaved()) }
   const savedRef = useRef<HTMLElement>(null)
   useEffect(() => { if (showSaved) savedRef.current?.scrollIntoView({ block: 'start' }) }, [showSaved])
   const when = (iso: string) => new Intl.DateTimeFormat(lang === 'zh' ? 'zh-CN' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
@@ -32,6 +33,8 @@ export function Profile({ session, showSaved }: { session: Session; showSaved: b
                   <span>{ruleName(s.rule)}<span className="fine"> · {when(s.at)}</span></span>
                   <span className="mono">{s.keep}</span>
                 </a>
+                <button type="button" className="btn btn-soft saved-remove" onClick={() => drop(s.query)}
+                  aria-label={t('acct.removeOne', { rule: ruleName(s.rule), when: when(s.at) })}>{t('acct.remove')}</button>
               </li>
             ))}
           </ul>

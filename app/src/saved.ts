@@ -14,6 +14,14 @@ export function isSaved(query: string): boolean {
   return listSaved().some((s) => s.query === query)
 }
 
+// Removes one saved check; returns false when storage is blocked.
+export function remove(query: string): boolean {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(listSaved().filter((s) => s.query !== query)))
+    return true
+  } catch { return false }
+}
+
 // Returns false when storage is blocked, so the page can say it was not saved.
 export function save(entry: Saved): boolean {
   try {

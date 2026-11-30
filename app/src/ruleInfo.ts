@@ -41,10 +41,11 @@ const tail = (a: { keccak: string }, w: { keccak: string }): Detail[] => [
   { label: 'rule.d.contract', value: short(CIRCUITS_ADDRESS), mono: true },
 ]
 
-// "n of m proved", from the records: a fact counts once at least one tool proved it.
+// "n of m proved by two tools", from the records. A fact one tool alone proved is attested on
+// X Layer as undecided, so it does not count here either.
 const factsRow = (ruleId: string) => {
   const fs = proofsFor(ruleId)?.facts ?? []
-  const proved = fs.filter((f) => f.status === 'holds').length
+  const proved = fs.filter((f) => f.status === 'holds' && f.holdsBy.length >= 2).length
   return { label: 'rule.s.facts' as Key, value: 'rule.s.factsN' as Key, vars: { proved, total: fs.length }, warn: proved < fs.length }
 }
 const yuanOf = (f: string) => (Number(f) / 100).toLocaleString('en-US')

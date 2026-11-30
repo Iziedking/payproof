@@ -191,12 +191,15 @@ export function Proofs() {
   const { t } = useI18n()
   const all = PROOFS.flatMap((r) => r.facts)
   const count = (s: string) => all.filter((f) => f.status === s).length
+  // Same rule as the attestations on X Layer: a fact counts as proved only when two tools proved
+  // it; one tool alone is attested as undecided, so it is counted apart here.
+  const two = all.filter((f) => f.status === 'holds' && f.holdsBy.length >= 2).length
   return (
     <div className="page proofs-page">
       <header className="head">
         <h1>{t('proof.title')}</h1>
         <p className="lede wide">{t('proof.lede', { minutes: LIMIT_MINUTES })}</p>
-        <p className="fine">{t('proof.summary', { holds: count('holds'), fails: count('fails'), undecided: count('undecided') })}</p>
+        <p className="fine">{t('proof.summary', { holds: two, one: count('holds') - two, fails: count('fails'), undecided: count('undecided') })}</p>
       </header>
       <section className="card legend" aria-labelledby="legend-h">
         <h2 id="legend-h">{t('proof.legend')}</h2>
