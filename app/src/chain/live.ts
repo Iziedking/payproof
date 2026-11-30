@@ -11,6 +11,7 @@ import {
   type Address, type Hex,
 } from 'viem'
 import { CN_ANSWER, RPCS, type CircuitRef } from './circuits'
+import { rpcRace } from './rpc'
 import { xLayer } from './xlayer'
 
 export const VAULT: Address = '0x17C61b15D2EB59Cb9bA11B9d0816109b109C3aB5'
@@ -62,7 +63,15 @@ const listingsAbi = parseAbi([
   'function reveal(uint256 listingId, bytes input, bytes32 salt)',
 ])
 
-export const client = createPublicClient({ chain: xLayer, transport: fallback(RPCS.map((u) => http(u, { timeout: 20_000 }))) })
+// Reads ask every RPC at once and keep the first good reply (rpc.ts), so one RPC that does not
+// answer costs nothing. Only if that fails do the plain per-RPC transports get a turn.
+export const client = createPublicClient({
+  chain: xLayer,
+  transport: fallback([
+    custom({ request: ({ method, params }) => rpcRace(method, (params ?? []) as unknown[]) }, { retryCount: 0 }),
+    ...RPCS.map((u) => http(u, { timeout: 20_000 })),
+  ]),
+})
 
 export interface SplitView {
   id: number; ruleId: bigint; operator: Address; shareToken: Address; payToken: Address

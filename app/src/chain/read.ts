@@ -4,34 +4,23 @@
 // app expects is refused, so a wrong or altered reply cannot change an answer.
 // @ts-ignore: plain JS module, vendored unchanged (vendor/tapekit)
 import { keccakHex } from '../../../vendor/tapekit/keccak.js'
-import { CIRCUITS_ADDRESS, RPCS, type CircuitRef } from './circuits'
+import { CIRCUITS_ADDRESS, type CircuitRef } from './circuits'
+import { rpcRace } from './rpc'
 
 const NETLIST = '0x3fc4be56' // netlist(uint256), docs/evidence/p0/selectors.txt
-const TIMEOUT_MS = 20_000
 
 export class ReadError extends Error {}
 
+// Asks every RPC at once (rpc.ts) and keeps the first good reply.
 async function rpc(method: string, params: unknown[], fetchImpl: typeof fetch = fetch): Promise<string> {
-  let last: unknown = null
-  for (const url of RPCS) {
-    const ctl = new AbortController()
-    const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS)
-    try {
-      const r = await fetchImpl(url, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      })
-      const j = await r.json()
-      if (j.error) throw new ReadError(`${method}: ${j.error.message ?? JSON.stringify(j.error)}`)
-      if (typeof j.result !== 'string') throw new ReadError(`${method}: no result`)
-      return j.result
-    } catch (e) {
-      last = e // try the next RPC
-    } finally {
-      clearTimeout(timer)
-    }
+  let result: unknown
+  try {
+    result = await rpcRace(method, params, fetchImpl)
+  } catch (e) {
+    throw new ReadError(`${method}: ${e instanceof Error ? e.message : String(e)}`)
   }
-  throw last instanceof Error ? last : new ReadError(String(last))
+  if (typeof result !== 'string') throw new ReadError(`${method}: no result`)
+  return result
 }
 
 const hexToBytes = (h: string) => {
