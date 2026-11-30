@@ -1,0 +1,20 @@
+{
+ "chainId": 196,
+ "sender": "0x5c807eA36fC11a72192d83ecff2b3D4746767612",
+ "transactions": 93,
+ "allStatus1": true,
+ "nonceFirst": 1279,
+ "nonceLast": 1371,
+ "blockFirst": 77268271,
+ "blockLast": 77268545,
+ "gasUsed": "307772266",
+ "spentWei": "6155445627772266",
+ "firstTx": "0x50f13855a7622cf4ca9134a3d7744e067d0ff635c5fdf2b4283dbe844e7e69a7",
+ "lastTx": "0x1c661e47636a24937207b643a3b6ef17a0f52d31a3cdaec5da0db1f89f5df0c0",
+ "functions": {
+  "putFile(address,string,string,bytes32,bytes)": 54,
+  "appendChunk(address,string,uint256,bytes)": 39
+ },
+ "balanceBeforeWei": "48616924963194948",
+ "balanceAfterWei": "42461479335422682"
+}
